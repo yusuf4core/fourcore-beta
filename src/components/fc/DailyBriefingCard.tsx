@@ -5,7 +5,7 @@ import { CoachLabel } from "./Coach";
 import { Chip, F, card } from "./ui";
 import { todayKey } from "@/lib/fc/data";
 import { buildRulesBriefing, sanitisePlainText, useCoachContext } from "@/lib/fc/coach-context";
-import { generateBriefingServer } from "@/lib/fc/coach.functions";
+import { getCoachBriefing } from "@/lib/fc/coach.functions";
 import { useDemo } from "@/lib/fc/store";
 
 export function DailyBriefingCard({
@@ -20,7 +20,7 @@ export function DailyBriefingCard({
   const s = useDemo();
   const nav = useNavigate();
   const ctx = useCoachContext();
-  const runBriefing = useServerFn(generateBriefingServer);
+  const runBriefing = useServerFn(getCoachBriefing);
   const [loading, setLoading] = useState(false);
 
   const today = todayKey();
@@ -34,9 +34,9 @@ export function DailyBriefingCard({
     }
     setLoading(true);
     try {
-      const res = await runBriefing({ data: { context: ctx } });
-      if (res.bullets && res.bullets.length >= 3) {
-        s.setDailyBriefing({ date: today, bullets: res.bullets.slice(0, 3), source: "ai" });
+      const res = await runBriefing();
+      if (res.length >= 2) {
+        s.setDailyBriefing({ date: today, bullets: res.slice(0, 3), source: "ai" });
       } else {
         s.setDailyBriefing({ date: today, bullets: rulesFallback, source: "rules" });
       }

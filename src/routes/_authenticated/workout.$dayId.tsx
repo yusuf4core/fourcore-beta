@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import "../designs/4core-styles.css";
+import "../../designs/4core-styles.css";
 import { FourSplash } from "@/components/fc/Brand";
 import { ExerciseHowToSheet, ExerciseInstructionalGraphic } from "@/components/fc/ExerciseFigure";
 import { ExerciseBrowser, SwapExerciseSheet } from "@/components/fc/ExerciseLibrarySheet";
@@ -33,7 +33,7 @@ import {
   type RestTimerState,
 } from "@/lib/fc/workout-session";
 
-export const Route = createFileRoute("/workout/$dayId")({
+export const Route = createFileRoute("/_authenticated/workout/$dayId")({
   head: pageHead("Workout", "Log your session one exercise at a time with rest timers and form graphics."),
   component: WorkoutLogger,
 });

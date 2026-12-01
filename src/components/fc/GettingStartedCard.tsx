@@ -12,6 +12,7 @@ import {
   XpIcon,
 } from "./icons";
 import { F, Sheet, card } from "./ui";
+import { ComingSoonInfo } from "./ComingSoon";
 import { todayKey } from "@/lib/fc/data";
 import { buildGettingStartedItems, type GettingStartedItem, type GettingStartedItemId } from "@/lib/fc/onboarding";
 import { useDemo, userAge } from "@/lib/fc/store";
@@ -57,7 +58,6 @@ export function GettingStartedCard() {
       return;
     }
     if (item.id === "connect-health") {
-      void nav({ to: "/profile", search: { view: "apps" } });
       return;
     }
     if (item.id === "reminders") {
@@ -142,9 +142,7 @@ export function GettingStartedCard() {
             <p style={{ ...F.body, color: "var(--fc-text-muted)", margin: 0, maxWidth: 340 }}>
               {primer.why}
             </p>
-            <button type="button" className="fc-btn" style={{ width: "100%" }} onClick={() => handlePrimerAction(primer)}>
-              {primer.cta}
-            </button>
+            {primer.id === "connect-health" ? <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><button type="button" className="fc-btn" disabled>Coming soon</button><ComingSoonInfo title="Health and wearable connections" detail="Read activity, sleep and recovery from Apple Health, Health Connect, Garmin, Strava and other wearables." /></div> : <button type="button" className="fc-btn" style={{ width: "100%" }} onClick={() => handlePrimerAction(primer)}>{primer.cta}</button>}
             <button
               type="button"
               onClick={() => setPrimer(null)}

@@ -3,7 +3,7 @@ import { OffersList } from "@/components/fc/OffersList";
 import { PageHeader, body } from "@/components/fc/ui";
 import { pageHead } from "@/lib/fc/head";
 
-export const Route = createFileRoute("/_app/offers")({
+export const Route = createFileRoute("/_authenticated/_app/offers")({
   head: pageHead("Offers", "Member drops, double points weekends, partner perks and Foundation sessions."),
   component: Offers,
 });

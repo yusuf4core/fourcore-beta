@@ -14,16 +14,1420 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      activity_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          label: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          label: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          label?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      app_sessions: {
+        Row: {
+          active_on: string
+          last_seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_on: string
+          last_seen_at?: string
+          user_id: string
+        }
+        Update: {
+          active_on?: string
+          last_seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      app_state: {
+        Row: {
+          state: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          state?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          state?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coach_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_conversations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coach_messages: {
+        Row: {
+          content: NonNullable<Json>
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          conversation_id: string
+          created_at?: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "coach_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coach_usage: {
+        Row: {
+          message_count: number
+          usage_on: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          message_count?: number
+          usage_on: string
+          user_id: string
+        }
+        Update: {
+          message_count?: number
+          usage_on?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consents: {
+        Row: {
+          accepted_at: string
+          health_accepted: boolean
+          id: string
+          marketing_accepted: boolean
+          policy_version: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          health_accepted: boolean
+          id?: string
+          marketing_accepted?: boolean
+          policy_version?: string
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string
+          health_accepted?: boolean
+          id?: string
+          marketing_accepted?: boolean
+          policy_version?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_progress: {
+        Row: {
+          cores: NonNullable<Json>
+          created_at: string
+          energy_percent: number
+          hydration_percent: number
+          id: string
+          perfect_day: boolean
+          performance_percent: number
+          progress_on: string
+          recovery_percent: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cores?: NonNullable<Json>
+          created_at?: string
+          energy_percent?: number
+          hydration_percent?: number
+          id?: string
+          perfect_day?: boolean
+          performance_percent?: number
+          progress_on: string
+          recovery_percent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cores?: NonNullable<Json>
+          created_at?: string
+          energy_percent?: number
+          hydration_percent?: number
+          id?: string
+          perfect_day?: boolean
+          performance_percent?: number
+          progress_on?: string
+          recovery_percent?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      error_logs: {
+        Row: {
+          app_version: string | null
+          created_at: string
+          id: string
+          message: string
+          metadata: NonNullable<Json>
+          screen_name: string | null
+          stack: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          app_version?: string | null
+          created_at?: string
+          id?: string
+          message: string
+          metadata?: NonNullable<Json>
+          screen_name?: string | null
+          stack?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          app_version?: string | null
+          created_at?: string
+          id?: string
+          message?: string
+          metadata?: NonNullable<Json>
+          screen_name?: string | null
+          stack?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "error_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feedback: {
+        Row: {
+          app_version: string
+          created_at: string
+          id: string
+          message: string
+          screen_name: string
+          screenshot_path: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_version: string
+          created_at?: string
+          id?: string
+          message: string
+          screen_name: string
+          screenshot_path?: string | null
+          user_id: string
+        }
+        Update: {
+          app_version?: string
+          created_at?: string
+          id?: string
+          message?: string
+          screen_name?: string
+          screenshot_path?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      food_logs: {
+        Row: {
+          brand: string | null
+          created_at: string
+          external_id: string | null
+          id: string
+          kind: string
+          logged_at: string
+          logged_on: string
+          meal: string
+          name: string
+          nutrients: NonNullable<Json>
+          quantity: number
+          serving_label: string
+          source: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand?: string | null
+          created_at?: string
+          external_id?: string | null
+          id: string
+          kind?: string
+          logged_at?: string
+          logged_on: string
+          meal: string
+          name: string
+          nutrients?: NonNullable<Json>
+          quantity?: number
+          serving_label?: string
+          source?: string
+          user_id: string
+        }
+        Update: {
+          brand?: string | null
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          kind?: string
+          logged_at?: string
+          logged_on?: string
+          meal?: string
+          name?: string
+          nutrients?: NonNullable<Json>
+          quantity?: number
+          serving_label?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendships: {
+        Row: {
+          addressee_id: string
+          created_at: string
+          id: string
+          requester_id: string
+          responded_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          addressee_id: string
+          created_at?: string
+          id?: string
+          requester_id: string
+          responded_at?: string | null
+          status?: string
+        }
+        Update: {
+          addressee_id?: string
+          created_at?: string
+          id?: string
+          requester_id?: string
+          responded_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_addressee_id_fkey"
+            columns: ["addressee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      getting_started: {
+        Row: {
+          completed_at: string | null
+          dismissed_at: string | null
+          item_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          dismissed_at?: string | null
+          item_key: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          dismissed_at?: string | null
+          item_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "getting_started_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_settings: {
+        Row: {
+          preferences: NonNullable<Json>
+          quiet_hours: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          preferences?: NonNullable<Json>
+          quiet_hours?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          preferences?: NonNullable<Json>
+          quiet_hours?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          data: NonNullable<Json>
+          id: string
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          data?: NonNullable<Json>
+          id: string
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      personal_records: {
+        Row: {
+          achieved_on: string
+          created_at: string
+          estimated_max_kg: number | null
+          exercise_id: string
+          id: string
+          reps: number | null
+          user_id: string
+          weight_kg: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          achieved_on: string
+          created_at?: string
+          estimated_max_kg?: number | null
+          exercise_id: string
+          id: string
+          reps?: number | null
+          user_id: string
+          weight_kg?: number | null
+        }
+        Update: {
+          achieved_on?: string
+          created_at?: string
+          estimated_max_kg?: number | null
+          exercise_id?: string
+          id?: string
+          reps?: number | null
+          user_id?: string
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planned_sessions: {
+        Row: {
+          created_at: string
+          day_id: string
+          id: string
+          plan: NonNullable<Json>
+          scheduled_for: string
+          session_time: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day_id: string
+          id: string
+          plan?: NonNullable<Json>
+          scheduled_for: string
+          session_time?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day_id?: string
+          id?: string
+          plan?: NonNullable<Json>
+          scheduled_for?: string
+          session_time?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planned_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          date_of_birth: string | null
+          display_name: string
+          friend_code: string
+          goal: string
+          height_cm: number | null
+          id: string
+          invite_code: string
+          onboarding_complete: boolean
+          social_enabled: boolean
+          timezone: string
+          training_days: number
+          units: string
+          updated_at: string
+          usual_training_time: string
+          weight_kg: number | null
+          welcome_seen_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date_of_birth?: string | null
+          display_name?: string
+          friend_code?: string
+          goal?: string
+          height_cm?: number | null
+          id: string
+          invite_code?: string
+          onboarding_complete?: boolean
+          social_enabled?: boolean
+          timezone?: string
+          training_days?: number
+          units?: string
+          updated_at?: string
+          usual_training_time?: string
+          weight_kg?: number | null
+          welcome_seen_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          date_of_birth?: string | null
+          display_name?: string
+          friend_code?: string
+          goal?: string
+          height_cm?: number | null
+          id?: string
+          invite_code?: string
+          onboarding_complete?: boolean
+          social_enabled?: boolean
+          timezone?: string
+          training_days?: number
+          units?: string
+          updated_at?: string
+          usual_training_time?: string
+          weight_kg?: number | null
+          welcome_seen_at?: string | null
+        }
+        Relationships: []
+      }
+      quests: {
+        Row: {
+          active: boolean
+          description: string
+          key: string
+          title: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          description: string
+          key: string
+          title: string
+          xp: number
+        }
+        Update: {
+          active?: boolean
+          description?: string
+          key?: string
+          title?: string
+          xp?: number
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          reason: string
+          reported_id: string
+          reporter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason: string
+          reported_id: string
+          reporter_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason?: string
+          reported_id?: string
+          reporter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_reported_id_fkey"
+            columns: ["reported_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_foods: {
+        Row: {
+          created_at: string
+          food: NonNullable<Json>
+          id: string
+          list_kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          food: NonNullable<Json>
+          id: string
+          list_kind: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          food?: NonNullable<Json>
+          id?: string
+          list_kind?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_foods_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_meals: {
+        Row: {
+          created_at: string
+          id: string
+          items: NonNullable<Json>
+          meal: string | null
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          items?: NonNullable<Json>
+          meal?: string | null
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          items?: NonNullable<Json>
+          meal?: string | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_meals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      squad_members: {
+        Row: {
+          joined_at: string
+          squad_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          joined_at?: string
+          squad_id: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          squad_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "squad_members_squad_id_fkey"
+            columns: ["squad_id"]
+            isOneToOne: false
+            referencedRelation: "squads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "squad_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      squads: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          invite_code: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          invite_code?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          invite_code?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "squads_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_badges: {
+        Row: {
+          badge_key: string
+          earned_at: string
+          id: string
+          label: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          badge_key: string
+          earned_at?: string
+          id: string
+          label: string
+          user_id: string
+        }
+        Update: {
+          badge_key?: string
+          earned_at?: string
+          id?: string
+          label?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_game: {
+        Row: {
+          current_streak: number
+          freezes: number
+          game: NonNullable<Json>
+          last_activity_on: string | null
+          level: number
+          longest_streak: number
+          updated_at: string
+          user_id: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          current_streak?: number
+          freezes?: number
+          game?: NonNullable<Json>
+          last_activity_on?: string | null
+          level?: number
+          longest_streak?: number
+          updated_at?: string
+          user_id: string
+          xp?: number
+        }
+        Update: {
+          current_streak?: number
+          freezes?: number
+          game?: NonNullable<Json>
+          last_activity_on?: string | null
+          level?: number
+          longest_streak?: number
+          updated_at?: string
+          user_id?: string
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_game_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_quests: {
+        Row: {
+          completed_at: string | null
+          id: string
+          progress: number
+          quest_key: string
+          target: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          id: string
+          progress?: number
+          quest_key: string
+          target?: number
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          progress?: number
+          quest_key?: string
+          target?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_quests_quest_key_fkey"
+            columns: ["quest_key"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "user_quests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_settings: {
+        Row: {
+          settings: NonNullable<Json>
+          simple_mode: boolean
+          theme: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          settings?: NonNullable<Json>
+          simple_mode?: boolean
+          theme?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          settings?: NonNullable<Json>
+          simple_mode?: boolean
+          theme?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      water_logs: {
+        Row: {
+          amount_ml: number
+          created_at: string
+          id: string
+          logged_on: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_ml: number
+          created_at?: string
+          id?: string
+          logged_on: string
+          user_id: string
+        }
+        Update: {
+          amount_ml?: number
+          created_at?: string
+          id?: string
+          logged_on?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "water_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_sets: {
+        Row: {
+          completed: boolean
+          created_at: string
+          effort: number | null
+          exercise_id: string
+          id: string
+          position: number
+          reps: number | null
+          set_number: number
+          user_id: string
+          weight_kg: number | null
+          workout_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          effort?: number | null
+          exercise_id: string
+          id?: string
+          position?: number
+          reps?: number | null
+          set_number?: number
+          user_id: string
+          weight_kg?: number | null
+          workout_id: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          effort?: number | null
+          exercise_id?: string
+          id?: string
+          position?: number
+          reps?: number | null
+          set_number?: number
+          user_id?: string
+          weight_kg?: number | null
+          workout_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_sets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_sets_workout_id_fkey"
+            columns: ["workout_id"]
+            isOneToOne: false
+            referencedRelation: "workouts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workouts: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          data: NonNullable<Json>
+          day_id: string | null
+          id: string
+          notes: string | null
+          programme_id: string | null
+          readiness: NonNullable<Json>
+          scheduled_for: string | null
+          started_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          data?: NonNullable<Json>
+          day_id?: string | null
+          id: string
+          notes?: string | null
+          programme_id?: string | null
+          readiness?: NonNullable<Json>
+          scheduled_for?: string | null
+          started_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          data?: NonNullable<Json>
+          day_id?: string | null
+          id?: string
+          notes?: string | null
+          programme_id?: string | null
+          readiness?: NonNullable<Json>
+          scheduled_for?: string | null
+          started_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workouts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      xp_events: {
+        Row: {
+          amount: number
+          created_at: string
+          event_key: string
+          id: string
+          label: string
+          occurred_on: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          event_key: string
+          id: string
+          label: string
+          occurred_on: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          event_key?: string
+          id?: string
+          label?: string
+          occurred_on?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "xp_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      age_years: { Args: { _dob: string }; Returns: number }
+      consume_coach_message: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          allowed: boolean
+          remaining: number
+          used: number
+        }[]
+      }
+      create_squad: {
+        Args: { _name: string }
+        Returns: {
+          id: string
+          invite_code: string
+          name: string
+        }[]
+      }
+      get_friend_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          first_name: string
+          friendship_id: string
+          incoming: boolean
+          status: string
+          streak: number
+          user_id: string
+          weekly_xp: number
+        }[]
+      }
+      get_social_activity: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          event_type: string
+          first_name: string
+          id: string
+          label: string
+          user_id: string
+        }[]
+      }
+      get_squad_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          invite_code: string
+          member_count: number
+          name: string
+        }[]
+      }
+      get_squad_members: {
+        Args: { _squad_id: string }
+        Returns: {
+          first_name: string
+          streak: number
+          user_id: string
+          weekly_xp: number
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_blocked: { Args: { _a: string; _b: string }; Returns: boolean }
+      join_squad: {
+        Args: { _code: string }
+        Returns: {
+          ok: boolean
+          squad_id: string
+          squad_name: string
+        }[]
+      }
+      preview_friend_invite: {
+        Args: { _code: string }
+        Returns: {
+          first_name: string
+          valid: boolean
+        }[]
+      }
+      recalculate_streak: { Args: { _user_id: string }; Returns: undefined }
+      request_friend: {
+        Args: { _code: string }
+        Returns: {
+          message: string
+          ok: boolean
+        }[]
+      }
+      social_allowed: { Args: { _user_id: string }; Returns: boolean }
+      weekly_xp: { Args: { _user_id: string }; Returns: number }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +1554,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const

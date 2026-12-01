@@ -1,14 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { CoachContextPayload } from "@/lib/ai/coach.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { generateCoachBriefing } from "@/lib/ai/coach.server";
+import { GatewayError } from "@lovable.dev/ai-gateway";
 
-export const generateBriefingServer = createServerFn({ method: "POST" })
-  .inputValidator((input: { context: CoachContextPayload }) => input)
-  .handler(async ({ data }): Promise<{ bullets: string[] | null }> => {
+export const getCoachBriefing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<string[]> => {
     try {
-      const { generateDailyBriefing } = await import("@/lib/ai/coach.server");
-      const bullets = await generateDailyBriefing(data.context);
-      return { bullets };
-    } catch {
-      return { bullets: null };
+      return await generateCoachBriefing(context.supabase, context.userId);
+    } catch (error) {
+      if (error instanceof GatewayError) console.error("Coach briefing error", error.code, error.ids);
+      return [];
     }
   });

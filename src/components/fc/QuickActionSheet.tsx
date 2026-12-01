@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { CoachAvatar } from "./Brand";
-import { CameraIcon, CanIcon, MealIcon, RepeatIcon, ScanIcon, StrengthIcon, WaterGlassIcon } from "./icons";
+import { CameraIcon, MealIcon, RepeatIcon, ScanIcon, StrengthIcon, WaterGlassIcon } from "./icons";
 import { F, Sheet } from "./ui";
 import { getWeekSchedule, programmeById } from "@/lib/fc/programmes";
 import { fmtInt, sessionDisplayName } from "@/lib/fc/simple";
@@ -143,21 +143,6 @@ export function QuickActionSheet({
             )}
           </div>
         )}
-
-        <button
-          type="button"
-          onClick={() => go(() => void nav({ to: "/scan" }))}
-          style={{ ...rowStyle, background: "#5802ae", color: "#ffffff", border: 0 }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-            <CanIcon size={22} color="#ffffff" />
-            <div>
-              <div style={{ fontWeight: 700, fontSize: 16 }}>Scan a 4Core can</div>
-              <div style={{ fontSize: 14, color: "#f3e8ff" }}>Bank 10 points and log nutrients</div>
-            </div>
-          </div>
-          <span style={{ ...F.ocr, color: "#ffffff" }}>+10 pts</span>
-        </button>
 
         <button type="button" onClick={() => go(onOpenFood)} style={rowStyle}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>

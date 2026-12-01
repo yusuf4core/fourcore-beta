@@ -5,7 +5,6 @@ import { FoodSearchSheet } from "@/components/fc/FoodSearchSheet";
 import { GettingStartedCard } from "@/components/fc/GettingStartedCard";
 import { FirstRunTip, InfoButton } from "@/components/fc/Help";
 import { HexCores } from "@/components/fc/HexCores";
-import { QuestHexTick } from "@/components/fc/GameVisuals";
 import { CheckIcon } from "@/components/fc/icons";
 import { RecoverySheet } from "@/components/fc/RecoverySheet";
 import { WaterSheet } from "@/components/fc/WaterSheet";
@@ -13,20 +12,19 @@ import { WeeklyRecapStory } from "@/components/fc/WeeklyRecapStory";
 import { F, PageHeader, body, card } from "@/components/fc/ui";
 import { buildRulesBriefing, useCoachContext } from "@/lib/fc/coach-context";
 import { buildCores, summarizeCores, type CoreId } from "@/lib/fc/cores";
-import { claimableList, nowTime, todayKey } from "@/lib/fc/data";
+import { nowTime, todayKey } from "@/lib/fc/data";
 import { sumNutrients } from "@/lib/fc/foods";
 import { buildDailyQuests, dateKeyFrom } from "@/lib/fc/game";
 import { pageHead } from "@/lib/fc/head";
-import { formatCountdown, getTargetedOffers } from "@/lib/fc/offers";
 import { getWeekSchedule, programmeById } from "@/lib/fc/programmes";
 import { shouldAutoShowWeeklyRecap } from "@/lib/fc/recap";
 import { fmtGrams, fmtInt, sessionDisplayName } from "@/lib/fc/simple";
-import { MEALS, isUnder16, useDemo, useTodayTotals, userAge } from "@/lib/fc/store";
+import { MEALS, useDemo, useTodayTotals } from "@/lib/fc/store";
 import { triggerHaptic } from "@/lib/fc/workout-session";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/today")({
-  head: pageHead("Today", "Your 4 Cores, next action, daily coaching and member offer at a glance."),
+export const Route = createFileRoute("/_authenticated/_app/today")({
+  head: pageHead("Today", "Your real 4 Cores, next action and daily coaching at a glance."),
   component: Today,
 });
 
@@ -97,7 +95,6 @@ function Today() {
     sessionTime: hasPlannedToday ? sessionTime : null,
     sleepHours: s.readiness.sleepHours,
     readinessScore: ctx.readiness.score,
-    forceClosed: s.demoCoresClosedDate === today,
     simpleMode: simple,
   });
   const { closedCount, allClosed } = summarizeCores(cores);
@@ -117,13 +114,6 @@ function Today() {
     }
     prevClosedRef.current = nextMap;
   }, [cores, allClosed]);
-  const ready = claimableList(s.points, s.claimed, s.foundersClaimed)[0];
-  const offers = getTargetedOffers({ points: s.points, foundersClaimed: s.foundersClaimed, scans: s.scans, log: s.log, workoutLog: s.workoutLog, age: userAge(s.dob), dob: s.dob, marketingConsent: s.consents.marketing, redeemedIds: s.redeemedOffers });
-  const topOffer = offers.find((offer) => offer.status === "active");
-  const under16 = isUnder16(s.dob);
-  const liveChallenges = under16 ? [] : s.social.challenges.filter((c) => c.status === "live");
-  const activeCrew = !under16 ? s.social.crews[0] ?? null : null;
-  const samFriend = !under16 ? s.social.friends.find((f) => f.name.toLowerCase().startsWith("sam")) ?? s.social.friends[0] ?? null : null;
 
   const dailyQuests = buildDailyQuests({
     hasBreakfast: todayLog.some((e) => e.kind === "food" && e.meal === "breakfast"),
@@ -283,24 +273,6 @@ function Today() {
       cta: "Set targets",
       onClick: () => void nav({ to: "/profile", search: { view: "goals" } }),
     };
-  } else if (ready) {
-    rotatingCard = {
-      eyebrow: "Reward ready",
-      title: ready.title,
-      body: `Your ${fmtInt(s.points)} points unlocked it. Claiming costs nothing.`,
-      cta: "Claim",
-      onClick: () => void nav({ to: "/claim/$points", params: { points: String(ready.at) } }),
-    };
-  } else if (liveChallenges.length > 0) {
-    const ch = liveChallenges[0]!;
-    const opp = ch.opponentNames[0]?.split(" ")[0] ?? "Opponent";
-    rotatingCard = {
-      eyebrow: "Live challenge",
-      title: ch.title,
-      body: `You ${ch.myProgress} ${ch.unit} · ${opp} ${ch.opponentProgress} ${ch.unit}`,
-      cta: "View",
-      onClick: () => void nav({ to: "/squad" }),
-    };
   } else if (coachTip) {
     rotatingCard = {
       eyebrow: "Coach tip",
@@ -308,14 +280,6 @@ function Today() {
       body: "Guidance, not medical advice.",
       cta: "Ask coach",
       onClick: () => void nav({ to: "/coach", search: { q: coachTip } }),
-    };
-  } else if (topOffer) {
-    rotatingCard = {
-      eyebrow: "Offer",
-      title: topOffer.title,
-      body: `${topOffer.value} · ${formatCountdown(topOffer.expiresAt)}`,
-      cta: "View offer",
-      onClick: () => void nav({ to: "/offers" }),
     };
   } else {
     rotatingCard = {
@@ -364,62 +328,6 @@ function Today() {
             </section>
           )}
 
-          {activeCrew && samFriend && (
-            <section className="fc-today-greeting" style={{ ...card, padding: "12px 16px", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                <div style={{ display: "inline-flex", alignItems: "center" }} aria-hidden="true">
-                  {activeCrew.members.slice(0, 3).map((m, idx) => (
-                    <span
-                      key={m.id}
-                      style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 999,
-                        background: idx === 0 ? "#5802ae" : "var(--fc-surface-2)",
-                        color: idx === 0 ? "#ffffff" : "var(--fc-text)",
-                        border: "2px solid var(--fc-surface)",
-                        marginLeft: idx === 0 ? 0 : -8,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 12,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {m.initials}
-                    </span>
-                  ))}
-                </div>
-                <span style={{ fontSize: 14, fontWeight: 600, color: "var(--fc-text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {samFriend.name.split(" ")[0]} closed Performance
-                </span>
-              </div>
-              <Link to="/squad" style={{ fontSize: 14, fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap", minHeight: 44, display: "inline-flex", alignItems: "center" }}>
-                Squad
-              </Link>
-            </section>
-          )}
-
-          {activeCrew && samFriend && hasPlannedToday && !ctx.sessions.loggedToday && (
-            <section className="fc-today-greeting" style={{ ...card, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-              <div style={{ minWidth: 0, flex: "1 1 200px" }}>
-                <div style={{ fontWeight: 700, fontSize: 15 }}>Train together</div>
-                <div style={F.sub}>{samFriend.name.split(" ")[0]} is training at {sessionTime} too. Join in?</div>
-              </div>
-              <button
-                type="button"
-                className="fc-btn-secondary"
-                style={{ height: 44, minHeight: 44, padding: "0 16px", fontSize: 14 }}
-                onClick={() => {
-                  s.startTrainTogether({ friend: samFriend, sessionId: sessionDay.id, sessionTitle, mode: "remote" });
-                  toast.success(`Invited ${samFriend.name.split(" ")[0]} to train together`);
-                }}
-              >
-                Join in
-              </button>
-            </section>
-          )}
-
           {s.game.lastFreezeNotice && (
             <section className="fc-today-greeting" style={{ ...card, background: "var(--fc-accent-soft)", flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
               <div>
@@ -430,30 +338,11 @@ function Today() {
             </section>
           )}
 
-          {s.game.repairOffer && (
-            <section className="fc-today-greeting" style={{ ...card, background: "var(--fc-warn-bg)", flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 16 }}>Restore your {s.game.repairOffer.previousStreak}-day streak</div>
-                <div style={F.sub}>Repair within 48 hours for 200 points.</div>
-              </div>
-              <Link to="/streak" className="fc-btn" style={{ height: 48, padding: "0 16px" }}>Repair</Link>
-            </section>
-          )}
-
           <section className="fc-today-timeline" style={{ ...card, gap: 12 }} aria-labelledby="timeline-title">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
               <h2 id="timeline-title" style={{ ...F.title, fontSize: 18, margin: 0 }}>Today</h2>
               {showQuests && (
-                <Link
-                  to="/squad"
-                  onClick={() => s.setTabState("/squad", { segment: "challenges" })}
-                  style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none", ...F.data, fontWeight: 600, color: "var(--fc-text-muted)", minHeight: 44 }}
-                >
-                  <span style={{ display: "inline-flex", gap: 3 }}>
-                    {dailyQuests.map((q) => <QuestHexTick key={q.id} done={q.done} size={14} />)}
-                  </span>
-                  <span>{questsDone} of 3 quests</span>
-                </Link>
+                <span style={{ ...F.data, fontWeight: 600, color: "var(--fc-text-muted)", minHeight: 44, display: "inline-flex", alignItems: "center" }}>{questsDone} of 3 daily quests</span>
               )}
             </div>
 

@@ -1,5 +1,27 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796168192484,
+      "tag": "0000_create_real_beta_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796168249274,
+      "tag": "0001_fix_streaks_and_friend_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796168982890,
+      "tag": "0002_tighten_social_privacy_and_weekly_xp",
+      "breakpoints": true
+    }
+  ]
 }

@@ -17,7 +17,6 @@ import {
   canDeliverScheduledPush,
   defaultNotifPrefsForAge,
   seedInitialNotifications,
-  tryWebNotification,
   type AppNotification,
   type NotifPrefs,
   type QuietHours,
@@ -157,7 +156,7 @@ export type CoachConversation = {
   messages: UIMessage[];
 };
 
-type Data = {
+export type Data = {
   appearance: AppearanceMode;
   xp: number;
   streakDays: number;
@@ -372,101 +371,7 @@ export function refreshSeededDemoForToday<T extends Pick<Data, "log" | "waterMl"
   return changed ? { ...data, log, waterMl, workoutLog, notifications } : data;
 }
 
-export const initialData = (): Data => {
-  const today = todayKey();
-  const citrus = skuById("citrus-high");
-  const game = seedJakeGameState();
-  const social = seedJakeSocialState();
-  return {
-    appearance: "system",
-    xp: game.xp,
-    streakDays: game.streakDays,
-    streakLastSecuredDate: game.streakLastSecuredDate,
-    game,
-    social,
-    xpToast: null,
-    activeCelebration: null,
-    sessionCelebrationShown: false,
-    perfectDaySeenDate: null,
-    perfectDayXpDate: null,
-    demoCoresClosedDate: null,
-    restDaysLogged: [],
-    onboarded: false,
-    onboardStep: 0,
-    name: "Jake Morgan",
-    email: "jake.morgan@icloud.com",
-    dob: null,
-    profile: { ...JAKE_PROFILE },
-    profilePersonalised: false,
-    isTrainingDay: true,
-    usualTrainingTime: "18:00",
-    sessionTimes: {},
-    workoutTweaks: {},
-    programmeId: "build-upper-lower",
-    programmeWeek: 3,
-    workoutLog: seedJakeWorkouts(),
-    readiness: { sleepHours: 7.6, restingHr: 52, hrvMs: 68, lastLoad: "high" },
-    coachMessages: [],
-    coachFeedback: {},
-    coachSessionPrefs: { date: today, items: [] },
-    dailyBriefing: null,
-    scheduledReminders: [],
-    points: 260,
-    foundersClaimed: 212,
-    claimed: [],
-    apps: { apple: true, strava: false },
-    log: [
-      foodEntry("seed-oats", today, "06:40", "breakfast", "uk-porridge-oats", 1),
-      foodEntry("seed-whey", today, "06:40", "breakfast", "uk-whey-isolate", 1),
-      foodEntry("seed-banana", today, "06:40", "breakfast", "uk-banana", 1),
-      {
-        id: "seed",
-        date: today,
-        time: "07:10",
-        meal: "before-training",
-        kind: "4core",
-        sku: "citrus-high",
-        name: citrus.name,
-        brand: "4Core",
-        servingLabel: "1 can (330 ml)",
-        qty: 1,
-        nutrients: canNutrients("citrus-high", 1),
-        source: "scan",
-        pts: 10,
-      },
-      foodEntry("seed-lunch", today, "12:45", "lunch", "uk-chicken-rice-bowl", 1),
-      foodEntry("seed-yogurt", today, "15:30", "snacks", "uk-greek-yogurt", 1),
-    ],
-    waterMl: { [today]: 1250 },
-    favourites: defaultFavourites(),
-    recents: [],
-    savedMeals: defaultSavedMeals(),
-    weekHistory: DEFAULT_WEEK_HISTORY,
-    scans: 1,
-    consents: { terms: true, health: true, location: false, marketing: false },
-    notif: defaultNotifPrefsForAge(32),
-    quietHours: { enabled: true, start: "22:00", end: "07:00" },
-    notifications: seedInitialNotifications(),
-    activeBanner: null,
-    redeemedOffers: [],
-    promoPushTimestamps: [],
-    firedScheduledDates: {},
-    dismissedTips: [],
-    tabState: {},
-    equipmentOwned: [...ALL_EQUIPMENT],
-    planSwaps: {},
-    advancedStats: false,
-    offline: false,
-    pendingOnboarding: defaultPendingOnboarding(),
-    gettingStartedDismissed: false,
-    joinedInviteSquad: null,
-    activeWorkout: null,
-    workoutSound: true,
-    coachHistory: [],
-    weeklyRecapSeenWeek: null,
-    morningDigestSentDate: null,
-  };
-};
+export const initialData = (): Data => freshData();
 
 export const freshData = (): Data => {
   const today = todayKey();
@@ -651,7 +556,7 @@ type Actions = {
   dismissGettingStarted: () => void;
 };
 
-const uid = () => Math.random().toString(36).slice(2, 10);
+const uid = () => typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 function mergeXpToast(cur: XpToastState | null, xp: number, label: string, nowMs = Date.now()): XpToastState {
   if (cur && nowMs - cur.updatedAt <= 5000) {
@@ -805,25 +710,8 @@ export const useDemo = create<Data & Actions>()(
         const today = gameDateKey(get().game);
         get().dispatchXp({ id: `friend-${id}`, type: "friend_joined", label: `${pick.split(" ")[0]} joined`, date: today });
       },
-      buyStreakFreeze: () => {
-        const s = get();
-        const res = buyFreeze(s.game, s.points);
-        if (!res.ok) return { ok: false, ...(res.reason ? { reason: res.reason } : {}) };
-        set({ game: res.state, points: res.pointsAfter });
-        return { ok: true };
-      },
-      repairMissedStreak: () => {
-        const s = get();
-        const res = repairStreak(s.game, s.points);
-        if (!res.ok) return { ok: false, ...(res.reason ? { reason: res.reason } : {}) };
-        set({
-          game: res.state,
-          points: res.pointsAfter,
-          streakDays: res.state.streakDays,
-          streakLastSecuredDate: res.state.streakLastSecuredDate,
-        });
-        return { ok: true };
-      },
+      buyStreakFreeze: () => ({ ok: false, reason: "Points are coming soon" }),
+      repairMissedStreak: () => ({ ok: false, reason: "Points are coming soon" }),
       claimWalletReward: (id) =>
         set((s) => ({
           game: {
@@ -1372,49 +1260,8 @@ export const useDemo = create<Data & Actions>()(
           workoutLog: [],
         });
       },
-      skipToDemo: () =>
-        set((s) => ({
-          ...initialData(),
-          appearance: s.appearance,
-          onboarded: true,
-          onboardStep: 0,
-          dob: { d: "14", m: "03", y: "1994" },
-          profilePersonalised: true,
-          usualTrainingTime: "18:00",
-        })),
-      scan: (skuId, rescan) => {
-        const s = get();
-        const sku = skuById(skuId);
-        const today = s.log.filter((l) => l.date === todayKey());
-        const scanPtsToday = today.filter((l) => l.source === "scan").reduce((a, l) => a + l.pts, 0);
-        let r: ScanResult;
-        if (s.offline) r = { pts: 0, msg: "No signal. We'll check this code when you're back online.", queued: true };
-        else if (rescan) r = { pts: 0, msg: "Already redeemed. Each code earns points once." };
-        else if (isUnder16(s.dob) && sku.stim !== "non") r = { pts: 0, msg: "This can is 16+." };
-        else if (scanPtsToday + 10 > 50) r = { pts: 0, msg: "Daily limit reached. 50 points a day, max." };
-        else r = { pts: 10, msg: "Code checked. Points banked." };
-        const before = s.points;
-        const after = before + r.pts;
-        const entry: LogEntry = {
-          id: uid(),
-          date: todayKey(),
-          time: nowTime(),
-          meal: "before-training",
-          kind: "4core",
-          sku: skuId,
-          name: sku.name,
-          brand: "4Core",
-          servingLabel: "1 can (330 ml)",
-          qty: 1,
-          nutrients: canNutrients(skuId, 1),
-          source: r.queued ? "queued" : r.pts ? "scan" : "scan · no pts",
-          pts: r.pts,
-        };
-        const crossed = thresholds(after).filter((t) => t > before && t <= after && !s.claimed.includes(t)).pop();
-        if (crossed) r.unlocked = crossed;
-        set({ points: after, log: [...s.log, entry], scans: s.scans + 1 });
-        return r;
-      },
+      skipToDemo: () => set({ ...freshData() }),
+      scan: () => ({ pts: 0, msg: "Points are coming soon. When 4Core cans launch, scan the code under the tab to earn points and unlock rewards." }),
       logManual: (skuId, portion, meal = "before-training") => {
         const sku = skuById(skuId);
         set((s) => ({
@@ -1726,7 +1573,6 @@ export const useDemo = create<Data & Actions>()(
                 : cur.social.reactionBatchTimestamps,
           },
         }));
-        void tryWebNotification(item.title, item.body);
         return { delivered: true };
       },
       dismissBanner: () => set({ activeBanner: null }),
@@ -1822,10 +1668,9 @@ export const useDemo = create<Data & Actions>()(
         const chosenGoal = pending.goal ?? "build";
         const prog = programmeForGoal(chosenGoal);
         const usualTime = timeForTrainingSlot(pending.timeSlot);
-        const canBonus = pending.canCode ? 10 : 0;
-        const cleanName = firstName?.trim() || "Alex";
+        const cleanName = firstName?.trim() || "Member";
         const handleSlug = cleanName.toLowerCase().replace(/[^a-z0-9]/g, "") || "alex";
-        const nextEmail = email?.trim() || (provider === "apple" ? `${handleSlug}@icloud.com` : provider === "google" ? `${handleSlug}@gmail.com` : `${handleSlug}@4corefuel.com`);
+        const nextEmail = email?.trim() || "";
         const today = todayKey();
         const fresh = freshData();
         const nextPrivacy: PrivacySettings = {
@@ -1839,14 +1684,14 @@ export const useDemo = create<Data & Actions>()(
         const freshGame = freshUserGameState();
         const committedGame: GameState = {
           ...freshGame,
-          xp: 10,
-          weeklyXp: 10,
-          activeDays: 1,
-          streakDays: 1,
-          bestStreak: 1,
-          milestoneDays: 1,
-          streakLastSecuredDate: today,
-          streakCalendar: { [today]: "secured" as const },
+          xp: pending.firstDrinkLogged ? 10 : 0,
+          weeklyXp: pending.firstDrinkLogged ? 10 : 0,
+          activeDays: pending.firstDrinkLogged ? 1 : 0,
+          streakDays: pending.firstDrinkLogged ? 1 : 0,
+          bestStreak: pending.firstDrinkLogged ? 1 : 0,
+          milestoneDays: pending.firstDrinkLogged ? 1 : 0,
+          streakLastSecuredDate: pending.firstDrinkLogged ? today : null,
+          streakCalendar: pending.firstDrinkLogged ? { [today]: "secured" as const } : {},
           privacy: nextPrivacy,
         };
         const firstWaterMl = pending.firstDrinkLogged ? { [today]: Math.max(250, cur.waterMl[today] ?? 250) } : {};
@@ -1867,8 +1712,8 @@ export const useDemo = create<Data & Actions>()(
           programmeId: prog.id,
           programmeWeek: 1,
           usualTrainingTime: usualTime,
-          points: 10 + canBonus,
-          scans: canBonus > 0 ? 1 : 0,
+          points: 0,
+          scans: 0,
           waterMl: firstWaterMl,
           xp: committedGame.xp,
           streakDays: committedGame.streakDays,
@@ -2217,7 +2062,6 @@ export function useHydrated() {
   useEffect(() => {
     if (hydrated) return;
     Promise.resolve(useDemo.persist.rehydrate()).then(() => {
-      useDemo.getState().refreshDemoDate();
       hydrated = true;
       setOk(true);
     });

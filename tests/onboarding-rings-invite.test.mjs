@@ -61,7 +61,7 @@ describe("Onboarding, 4 Cores rings, streaks and friend invites", () => {
     expect(useDemo.getState().onboarded).toBe(true);
     expect(useDemo.getState().profile.goal).toBe("perform");
     expect(useDemo.getState().profile.trainingDays).toBe(5);
-    expect(useDemo.getState().points).toBe(20);
+    expect(useDemo.getState().points).toBe(0);
   });
 
   it("creates a fresh profile on real onboarding (not Jake demo data)", () => {
@@ -82,7 +82,7 @@ describe("Onboarding, 4 Cores rings, streaks and friend invites", () => {
     const state = useDemo.getState();
     expect(state.name).toBe("Maya");
     expect(state.streakDays).toBe(1);
-    expect(state.points).toBe(10);
+    expect(state.points).toBe(0);
     expect(state.xp).toBe(10);
     expect(state.waterMl[today]).toBe(250);
     expect(state.log.length).toBe(0);

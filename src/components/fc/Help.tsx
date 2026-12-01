@@ -115,7 +115,7 @@ const HOW_IT_WORKS = [
   },
   {
     title: "Points vs XP",
-    body: "Points come from scanning the code under the pull tab on a 4Core can and unlock free cans. XP comes only from healthy habits like logging food, water, training and rest days. You never need to drink more cans to level up.",
+    body: "Points are coming soon when 4Core cans launch. XP comes from healthy habits like logging food, water, training and rest days. You never need to buy a product to level up.",
   },
   {
     title: "Streaks",
@@ -123,7 +123,7 @@ const HOW_IT_WORKS = [
   },
   {
     title: "Leagues",
-    body: "Every week, 30 people compete on weekly XP across six tiers from Bronze to Apex. Top 7 move up a tier, bottom 5 drop a tier, and top finishers earn bonus points.",
+    body: "Friends and squad leaderboards use real weekly XP and reset on Monday at 00:00 UK time. Only first name, streak and weekly XP are shared.",
   },
 ];
 

@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { applyAppearance } from "@/lib/fc/theme";
 import { useDemo } from "@/lib/fc/store";
+import { AuthRuntime } from "@/components/fc/AuthRuntime";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -75,10 +76,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "4Core" },
-      { name: "description", content: "Scan every can, track your 4Core intake, training and points, and work toward free cans as you go." },
+      { name: "description", content: "Track food, water, training and recovery, build your 4 Cores and train with real friends." },
       { name: "author", content: "4Core" },
       { property: "og:title", content: "4Core" },
-      { property: "og:description", content: "Scan every can, track your 4Core intake, training and points, and work toward free cans as you go." },
+      { property: "og:description", content: "Track food, water, training and recovery, build your 4 Cores and train with real friends." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "apple-mobile-web-app-title", content: "4Core" },
@@ -140,6 +141,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <AuthRuntime />
       <ThemeSync />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />

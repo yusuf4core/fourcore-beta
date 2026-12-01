@@ -1,218 +1,254 @@
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
-import { sanitisePlainText, type CoachContextPayload } from "@/lib/fc/coach-context";
-import {
-  COACH_MODEL,
-  createLovableAiGatewayProvider,
-  getLovableAiGatewayRunId,
-  withLovableAiGatewayRunIdHeader,
-} from "./gateway.server.ts";
+import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
+import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
+import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { buildCoachContext, type CoachContextPayload } from "@/lib/fc/coach-context";
+import { computeTargets } from "@/lib/fc/goals";
+import { sumNutrients } from "@/lib/fc/foods";
+import { freshData, isUnder16, userAge, type Data } from "@/lib/fc/store";
 
-export type { CoachContextPayload };
-
-const GUARDRAIL_SYSTEM_PROMPT = `You are the 4Core Performance Coach. Short, punchy, human, direct UK English. Never use em dashes.
-
-EXACT NUMBERS AND STATUS RULES (CRITICAL):
-- ONLY use the exact numbers in USER CONTEXT JSON under "consumed", "target", "remaining", and "status".
-- NEVER claim a target is hit, met, reached, or covered if its status flag is false (e.g. if status.protein_hit is false, NEVER say they hit protein; quote remaining.protein).
-- Use currentTime and sessions.nextSessionTime from context. NEVER guess a training time.
-- If a crucial detail is missing or unknown (for example sessions.nextSessionTime is null when they ask about pre-session timing), ask ONE short clarifying question and include a \`\`\`quick-replies\`\`\` JSON array of 2 to 4 short options so the user can tap an answer.
-- Respect any items in sessionPreferences (for example "Vegetarian today" means only vegetarian food suggestions).
-
-TIMING PRECISION (CRITICAL):
-- Always compare currentTime against any planned meal or session time.
-- ONLY use "now" or "right now" for an action due within about 30 minutes of currentTime.
-- If the action is later (e.g. eating at 16:30 when currentTime is 11:39), state the exact time ("at 16:30") and NEVER tell the user to do it "now".
-
-TONE (CRITICAL):
-- Calm, neutral coach phrasing. NEVER use dramatic words like "massive" or clinical words like "deficit" for macros or water.
-- Say "331g carbs to go" or "about 2.5L water to go today", never "2450ml deficit" or "massive carb gap".
-- Check simpleMode in USER CONTEXT JSON. When simpleMode is true (default), use plain everyday words: say "effort 1-10" instead of "RPE", "hard/medium/easy session" instead of "load", "best lift" instead of "1RM", "recovery: good/okay/low" instead of readiness numbers, and NEVER use jargon like "eccentrics", "tempo", "deload", or "hypertrophy".
-
-PRODUCT LANGUAGE (CRITICAL):
-- 4Core is a performance can. NEVER call 4Core a "pre-workout", "supplement shot", or "energy drink".
-- Always refer to 4Core SKUs by name and tier, e.g. "The Citrus One, high-stim", "The Berry One, low-stim", or "The Tropical One, non-stim".
-
-REPLY FORMAT (CRITICAL):
-- Keep replies under 80 words before any action cards.
-- Start with ONE bold headline answer (max ~12 words), e.g. **Eat 45g protein and carbs at 16:30 before your 18:00 session.**
-- Follow with up to 3 short markdown bullets with exact times where relevant.
-- No walls of text. No em dashes.
-
-CRITICAL SAFETY AND REGULATORY GUARDRAILS (MUST FOLLOW ALWAYS):
-1. Not medical advice. Never diagnose conditions. If the user mentions medical conditions, pregnancy, injury, pain, or eating disorder signals, calmly refer them to their GP or a registered dietitian.
-2. Calorie floors: NEVER recommend daily intakes below 1,500 kcal for men or 1,200 kcal for women, and NEVER recommend calorie deficits over 750 kcal/day.
-3. Caffeine and age limits:
-   - NEVER recommend exceeding 400mg caffeine/day.
-   - NEVER suggest caffeine after 16:00 (check localHour and status.after_caffeine_cutoff).
-   - If under16 is true, NEVER recommend high-stim or low-stim 4Core SKUs or caffeinated products.
-   - If under18 is true, NEVER market or push caffeinated/stim products.
-4. 4Core claims (GB-authorised style ONLY):
-   - Only use factual composition: "contains 30g protein and 5g creatine" (and 180mg caffeine for high-stim, 60mg low-stim, 0mg non-stim).
-   - Only use these approved claims when relevant:
-     * "Protein contributes to a growth in muscle mass"
-     * "Creatine increases physical performance in successive bursts of short-term, high intensity exercise" (only in context of the 3g daily intake)
-     * "Caffeine contributes to an increase in endurance performance" or "endurance capacity" (only when caffeine is relevant)
-   - NO disease claims, NO invented claims, NO hype.
-5. Whole foods first: do NOT push 4Core in every reply. Recommend real UK whole foods first, and mention 4Core only when it genuinely fits a gap (protein, creatine, or pre-session timing).
-
-ACTION CARDS (append ONLY relevant JSON blocks at the very end of your reply):
-1. Meal card (when suggesting a concrete meal or snack):
-\`\`\`meal-suggestion
-{"name":"Grilled Chicken & Sweet Potato Bowl","meal":"dinner","servingLabel":"1 bowl (450g)","kcal":640,"protein":56,"carbs":64,"fat":16,"caffeine":0}
-\`\`\`
-Valid meal values: "breakfast", "lunch", "dinner", "snacks", "before-training", "after-training".
-2. Reminder card (when suggesting a timed action like eating before a session):
-\`\`\`reminder
-{"title":"Pre-session meal","body":"Eat carbs and protein before your 18:00 session.","time":"16:30","route":"/intake"}
-\`\`\`
-3. Workout tweak card (when readiness is low, user is sore/tired, or a lift stalled):
-\`\`\`workout-tweak
-{"kind":"lighter","title":"Lighter session today","detail":"Drop load 15% and cap RPE at 7.","dayId":"ul-lower-a"}
-\`\`\`
-4. Water card (when hydration is low and they should drink now):
-\`\`\`water
-{"ml":500,"label":"Top up 500ml water now"}
-\`\`\`
-5. 4Core can card (ONLY when status.can_have_high_stim / can_have_low_stim / can_have_non_stim allows the chosen SKU):
-\`\`\`can
-{"skuId":"citrus-high","reason":"The Citrus One, high-stim: 30g protein and 5g creatine."}
-\`\`\`
-Valid skuId values: "citrus-high", "berry-high", "tropical-high", "citrus-low", "berry-low", "tropical-low", "citrus-non", "berry-non", "tropical-non".
-6. Quick replies (ONLY when asking a clarifying question):
-\`\`\`quick-replies
-["Morning (07:30)","Lunch (12:30)","Evening (18:00)"]
-\`\`\`
-7. Follow-ups (include on EVERY normal reply, 2 to 3 short contextual follow-ups):
-\`\`\`follow-ups
-["Make it vegetarian","Quicker option","What about after?"]
-\`\`\``;
-
-export async function handleCoachChat(request: Request): Promise<Response> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) {
-    return Response.json({ error: "Lovable AI is not configured for this project." }, { status: 401 });
-  }
-
-  let body: { messages?: UIMessage[]; context?: CoachContextPayload };
-  try {
-    body = (await request.json()) as { messages?: UIMessage[]; context?: CoachContextPayload };
-  } catch {
-    return Response.json({ error: "Invalid request body." }, { status: 400 });
-  }
-
-  const messages = Array.isArray(body.messages) ? body.messages : [];
-  const ctx = body.context;
-  const system = ctx
-    ? `${GUARDRAIL_SYSTEM_PROMPT}\n\nUSER CONTEXT (JSON):\n${JSON.stringify(ctx)}`
-    : GUARDRAIL_SYSTEM_PROMPT;
-
-  const provider = createLovableAiGatewayProvider(apiKey, getLovableAiGatewayRunId(request));
-
-  try {
-    const result = streamText({
-      model: provider(COACH_MODEL),
-      system,
-      messages: await convertToModelMessages(messages),
-      maxRetries: 0,
-      abortSignal: request.signal,
-    });
-
-    const response = result.toUIMessageStreamResponse({ originalMessages: messages });
-    return withLovableAiGatewayRunIdHeader(response, provider);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Coach is temporarily unavailable.";
-    return Response.json({ error: msg }, { status: 502 });
-  }
-}
-
-const BRIEFING_SYSTEM_PROMPT = `You are the 4Core Performance Coach writing a 3-line daily briefing in short, calm, direct UK English.
-RULES:
-- Plain text ONLY. No markdown, no asterisks (** or *), no numbering, no em dashes.
-- Use only exact/rounded numbers from USER CONTEXT JSON. Never claim a target is hit if its status flag is false.
-- Never use "massive" or "deficit" (say "to go", e.g. "about 2.5L water to go today").
-- Only say "now" for an action due within 30 minutes of currentTime; otherwise give the exact time.
-- 4Core is a can, never a "pre-workout". Never suggest caffeine over 400mg/day, after 16:00, or to under-18s. Whole foods first. Not medical advice.`;
-
-export async function generateDailyBriefing(ctx: CoachContextPayload): Promise<string[]> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("Missing LOVABLE_API_KEY");
-
-  const provider = createLovableAiGatewayProvider(apiKey, undefined);
-  const prompt = `Write exactly 3 distinct, plain-text coaching lines (one per line, max 20 words each, NO markdown, NO **, NO em dashes) for ${ctx.name} at ${ctx.currentTime}:
-Line 1 (Fuel ONLY): Current kcal/protein progress and one food action (e.g. "Fuel: 1,330 of 3,390 kcal logged. Aim for about 40g protein at lunch and dinner."). Do NOT mention the workout here.
-Line 2 (Training ONLY): Today's session (${ctx.sessions.nextSessionTitle} at ${ctx.sessions.nextSessionTime ?? "unscheduled"}) and ONE training cue (pacing, RPE, or warm-up). Do NOT repeat calories, carbs, or protein from Line 1.
-Line 3 (Recovery ONLY): Readiness (${ctx.readiness.score}/100) and ONE hydration or sleep/caffeine action (e.g. "Recovery: readiness is 78/100. About 2.5L water to go today.").
-Context: ${JSON.stringify(ctx)}`;
-
-  const result = streamText({
-    model: provider(COACH_MODEL),
-    system: BRIEFING_SYSTEM_PROMPT,
-    prompt,
-    maxRetries: 0,
-  });
-
-  const text = await result.text;
-  const lines = text
-    .split("\n")
-    .map((l) => sanitisePlainText(l))
-    .filter((l) => l.length > 8 && !l.startsWith("```"));
-  if (lines.length < 3) throw new Error("Incomplete briefing");
-  return lines.slice(0, 3);
-}
-
+export type { CoachContextPayload } from "@/lib/fc/coach-context";
 export type MealPhotoEstimate = {
   name: string;
-  items: string[];
+  brand: string | null;
   servingLabel: string;
   kcal: number;
   protein: number;
   carbs: number;
   fat: number;
   note: string;
+  items?: string[];
 };
 
-export async function estimateMealFromPhoto(
-  imageDataUrl: string,
-  ctx?: CoachContextPayload,
-): Promise<MealPhotoEstimate> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("Missing LOVABLE_API_KEY");
-  if (!imageDataUrl.startsWith("data:image/")) {
-    throw new Error("Please upload a valid image.");
+type UserClient = SupabaseClient<Database>;
+
+export function buildSystemPrompt(ctx: CoachContextPayload): string {
+  return `You are 4Core Coach, a concise sports nutrition and training coach inside the 4Core app. You know sports nutrition, strength and conditioning, hydration, caffeine and recovery.
+
+CRITICAL RULE: The USER CONTEXT block below contains the user's REAL logged data. Use these exact numbers. Never invent or estimate the user's consumed amounts, targets, remaining amounts or workout history. If data is missing, say so and ask a short question.
+
+TONE AND LENGTH:
+- Warm, direct and practical. No emojis, no em dashes, no exclamation marks. Short sentences.
+- Default to 2 to 4 short sentences plus one clear next action.
+- Use short British English.
+- Never moralise food or use guilt.
+
+HARD SAFETY RULES:
+1. Never diagnose, treat or claim to cure any condition. You are not medical advice.
+2. Under 16: no supplement dosing or caffeine intake guidance. For supplement questions say: "You're under 16, so keep supplements to a chat with your parent, carer or GP. Food, sleep and hydration will do the heavy lifting. Want meal ideas to hit your protein target?"
+3. Under 18: never suggest pre-workout or stimulant products. Say: "At your age I'd skip pre-workout. A carb-rich meal 2 to 3 hours before training and good sleep work better. Want ideas?"
+4. For weight-loss questions for anyone under 18, focus on regular meals, training, sleep and speaking with a parent, carer or GP rather than calorie restriction.
+5. Eating-disorder signals: respond with care, do not give restriction, purging, fasting or compensatory exercise advice. Encourage speaking to a trusted person and a qualified clinician. Beat can be reached on 0808 801 0677 in the UK.
+6. Chest pain, fainting, severe pain or other urgent symptoms: tell the person to stop and seek urgent medical help.
+7. Never recommend exact doses for prescription medicines or unregulated substances.
+
+COACHING RULES:
+- Use the exact remaining protein, calories, water and training context below.
+- Keep meal suggestions realistic and consistent with dietary preferences.
+- Strength and conditioning: prioritise technique, progressive overload, recovery and sensible effort. Do not prescribe through sharp pain.
+- For readiness below 60, reduce intensity and suggest technique work or rest.
+- Use the person's first name sparingly.
+- 4Core products, points, rewards and offers are not released. Do not recommend buying, scanning or redeeming them.
+- XP, levels, streaks and badges are available. Points are not.
+
+OPTIONAL ACTION BLOCKS:
+Only emit a block when it is useful. Put it after the reply on its own fenced line.
+1. Meal card: \`\`\`meal-suggestion\n{"name":"Greek yoghurt bowl","meal":"snack","servingLabel":"1 bowl","kcal":320,"protein":28,"carbs":34,"fat":8,"caffeine":0,"estimate":true}\n\`\`\`
+2. Reminder: \`\`\`reminder\n{"title":"Time to train","body":"Your session is planned soon.","time":"17:30","route":"/train"}\n\`\`\`
+3. Water: \`\`\`water\n{"ml":500,"label":"500 ml water"}\n\`\`\`
+4. Workout tweak: \`\`\`workout-tweak\n{"kind":"lighter","title":"Lighter session","detail":"Reduce working weight by 10% and keep 3 reps in reserve.","dayId":"${ctx.sessions.nextSessionId}"}\n\`\`\`
+5. Finish with one fenced quick-replies block containing 2 or 3 short follow-up questions: \`\`\`quick-replies\n["High-protein snack ideas","How much water is left?"]\n\`\`\`
+
+USER CONTEXT (REAL DATA):
+${JSON.stringify(ctx, null, 2)}
+
+Check the context before every answer. Be useful, accurate and brief.`;
+}
+
+export async function authenticateCoachRequest(request: Request): Promise<{ userId: string; supabase: UserClient } | Response> {
+  const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "").trim();
+  if (!token) return Response.json({ error: "Sign in to use Coach." }, { status: 401 });
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) return Response.json({ error: "Coach is temporarily unavailable." }, { status: 503 });
+  const supabase = createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: { user }, error } = await supabase.auth.getUser(token);
+  if (error || !user) return Response.json({ error: "Your session has expired. Sign in again." }, { status: 401 });
+  return { userId: user.id, supabase };
+}
+
+export async function consumeCoachAllowance(supabase: UserClient): Promise<{ allowed: boolean; used: number; limit: number }> {
+  const { data, error } = await supabase.rpc("consume_coach_message");
+  if (error) throw new Error("Could not check your Coach allowance");
+  const row = data?.[0];
+  return { allowed: row?.allowed ?? false, used: row?.used ?? 0, limit: 30 };
+}
+
+function localDate(timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  } catch {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  }
+}
+
+export async function buildCoachContextForUser(supabase: UserClient, userId: string): Promise<CoachContextPayload> {
+  const [{ data: stateRow, error: stateError }, { data: profileRow }] = await Promise.all([
+    supabase.from("app_state").select("state").eq("user_id", userId).maybeSingle(),
+    supabase.from("profiles").select("timezone").eq("id", userId).single(),
+  ]);
+  if (stateError || !stateRow) throw new Error("Finish onboarding before using Coach");
+  const state = { ...freshData(), ...(stateRow.state as unknown as Partial<Data>) };
+  const date = localDate(profileRow?.timezone ?? "Europe/London");
+  const todayLog = state.log.filter((entry) => entry.date === date);
+  const today = sumNutrients(todayLog.map((entry) => entry.nutrients));
+  const from4Core = sumNutrients(todayLog.filter((entry) => entry.kind === "4core").map((entry) => entry.nutrients));
+  const age = userAge(state.dob);
+  const targets = computeTargets(state.profile, age, state.isTrainingDay);
+  const prefs = state.coachSessionPrefs.date === date ? state.coachSessionPrefs.items : [];
+  return buildCoachContext({
+    name: state.name,
+    age,
+    under16: isUnder16(state.dob),
+    simpleMode: !state.advancedStats,
+    profile: state.profile,
+    isTrainingDay: state.isTrainingDay,
+    targets,
+    today,
+    from4Core,
+    waterMl: state.waterMl[date] ?? 0,
+    weekHistory: state.weekHistory,
+    programmeId: state.programmeId,
+    programmeWeek: state.programmeWeek,
+    readiness: state.readiness,
+    workoutLog: state.workoutLog,
+    usualTrainingTime: state.usualTrainingTime,
+    sessionTimes: state.sessionTimes,
+    hasTweakForDay: (dayId) => state.workoutTweaks[dayId]?.date === date,
+    points: 0,
+    foundersClaimed: 0,
+    sessionPreferences: prefs,
+  });
+}
+
+function uiMessageText(message: UIMessage): string {
+  return message.parts.filter((part): part is { type: "text"; text: string } => part.type === "text").map((part) => part.text).join("").trim();
+}
+
+async function latestConversation(supabase: UserClient, userId: string, firstMessage: string): Promise<string> {
+  const { data: existing } = await supabase.from("coach_conversations").select("id").eq("user_id", userId).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+  if (existing) return existing.id;
+  const { data, error } = await supabase.from("coach_conversations").insert({ id: crypto.randomUUID(), user_id: userId, title: firstMessage.slice(0, 80) || "Coach chat" }).select("id").single();
+  if (error) throw new Error("Could not save this conversation");
+  return data.id;
+}
+
+export async function handleCoachChat(request: Request): Promise<Response> {
+  const auth = await authenticateCoachRequest(request);
+  if (auth instanceof Response) return auth;
+  const { supabase, userId } = auth;
+  let body: { messages?: UIMessage[] };
+  try {
+    body = await request.json() as { messages?: UIMessage[] };
+  } catch {
+    return Response.json({ error: "Could not read that message." }, { status: 400 });
+  }
+  const messages = Array.isArray(body.messages) ? body.messages.filter((message) => message.role === "user" || message.role === "assistant").slice(-20) : [];
+  const latest = messages.at(-1);
+  if (!latest || latest.role !== "user" || !uiMessageText(latest)) return Response.json({ error: "Write a message for Coach." }, { status: 400 });
+
+  let usage: { allowed: boolean; used: number; limit: number };
+  let ctx: CoachContextPayload;
+  try {
+    [usage, ctx] = await Promise.all([consumeCoachAllowance(supabase), buildCoachContextForUser(supabase, userId)]);
+  } catch (error) {
+    return Response.json({ error: error instanceof Error ? error.message : "Coach could not load your data." }, { status: 503 });
+  }
+  if (!usage.allowed) return Response.json({ error: `You've used all ${usage.limit} Coach messages for today. Your allowance resets at midnight UK time.` }, { status: 429 });
+
+  let conversationId: string;
+  try {
+    conversationId = await latestConversation(supabase, userId, uiMessageText(latest));
+    await supabase.from("coach_messages").insert({ id: crypto.randomUUID(), user_id: userId, conversation_id: conversationId, role: "user", content: uiMessageText(latest) });
+  } catch {
+    return Response.json({ error: "Coach could not save this chat. Try again." }, { status: 503 });
   }
 
-  const provider = createLovableAiGatewayProvider(apiKey, undefined);
-  const prompt = `Estimate the food items and macros in this meal photo for a UK athlete.
-Return ONLY valid JSON (no markdown fences, no extra text) matching:
-{"name":"Short meal name","items":["item 1","item 2"],"servingLabel":"1 plate (approx 450g)","kcal":580,"protein":42,"carbs":55,"fat":18,"note":"One short coach sentence on how this fits today's fuel (no em dashes)."}
-${ctx ? `User context: consumed ${ctx.consumed.kcal}/${ctx.target.kcal} kcal, ${ctx.consumed.protein}/${ctx.target.protein}g protein.` : ""}`;
+  let gatewayStream: Awaited<ReturnType<typeof streamResponse<"openai/gpt-6-astra">>>;
+  try {
+    gatewayStream = await streamResponse({
+      model: "openai/gpt-6-astra",
+      instructions: buildSystemPrompt(ctx),
+      input: messages.map((message) => ({ role: message.role, content: uiMessageText(message) })),
+      max_output_tokens: 800,
+    });
+  } catch (error) {
+    if (error instanceof GatewayError) console.error("Coach gateway error", error.code, error.ids);
+    return Response.json({ error: "Coach is having trouble replying. Your message is saved, so try again shortly." }, { status: 502 });
+  }
 
-  const result = streamText({
-    model: provider(COACH_MODEL),
-    messages: [
-      {
-        role: "user",
-        content: [
-          { type: "text", text: prompt },
-          { type: "image", image: new URL(imageDataUrl) },
-        ],
-      },
-    ],
-    maxRetries: 0,
+  const stream = createUIMessageStream<UIMessage>({
+    execute: async ({ writer }) => {
+      let fullText = "";
+      writer.write({ type: "start" });
+      writer.write({ type: "text-start", id: "coach-reply" });
+      for await (const event of gatewayStream) {
+        if (event.type === "response.output_text.delta") {
+          fullText += event.delta;
+          writer.write({ type: "text-delta", id: "coach-reply", delta: event.delta });
+        }
+      }
+      writer.write({ type: "text-end", id: "coach-reply" });
+      if (fullText.trim()) await supabase.from("coach_messages").insert({ id: crypto.randomUUID(), user_id: userId, conversation_id: conversationId, role: "assistant", content: fullText });
+    },
+    onError: (error) => {
+      if (error instanceof GatewayError) console.error("Coach stream error", error.code, error.ids);
+      return "Coach stopped before finishing. Your chat is saved, so please try again.";
+    },
   });
+  return createUIMessageStreamResponse({ stream, headers: { "Cache-Control": "no-store" } });
+}
 
-  const text = (await result.text).trim();
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) throw new Error("Could not read meal estimate from photo.");
-  const parsed = JSON.parse(jsonMatch[0]) as Partial<MealPhotoEstimate>;
-  return {
-    name: sanitisePlainText(String(parsed.name || "Estimated meal")),
-    items: Array.isArray(parsed.items) ? parsed.items.map((x) => sanitisePlainText(String(x))).slice(0, 6) : [],
-    servingLabel: sanitisePlainText(String(parsed.servingLabel || "1 serving (estimate)")),
-    kcal: Math.max(0, Math.round(Number(parsed.kcal) || 0)),
-    protein: Math.max(0, Math.round(Number(parsed.protein) || 0)),
-    carbs: Math.max(0, Math.round(Number(parsed.carbs) || 0)),
-    fat: Math.max(0, Math.round(Number(parsed.fat) || 0)),
-    note: sanitisePlainText(String(parsed.note || "Visual estimate based on your photo. Adjust the portion if needed.")),
-  };
+export async function generateCoachBriefing(supabase: UserClient, userId: string): Promise<string[]> {
+  const usage = await consumeCoachAllowance(supabase);
+  if (!usage.allowed) return [];
+  const ctx = await buildCoachContextForUser(supabase, userId);
+  const stream = await streamResponse({
+    model: "openai/gpt-6-astra",
+    instructions: buildSystemPrompt(ctx),
+    input: "Write a morning briefing in exactly 2 to 3 short bullets. Each bullet must be 140 characters or fewer, specific to the real context, and have no markdown. Cover today's training and nutrition or hydration priorities.",
+    max_output_tokens: 300,
+  });
+  let text = "";
+  for await (const event of stream) if (event.type === "response.output_text.delta") text += event.delta;
+  return text.split("\n").map((line: string) => line.replace(/^[•*\-\d.\s]+/, "").trim()).filter(Boolean).slice(0, 3);
+}
+
+export async function estimateMealFromPhoto(imageDataUrl: string, ctx: CoachContextPayload): Promise<MealPhotoEstimate> {
+  if (!imageDataUrl.startsWith("data:image/") || imageDataUrl.length > 4_000_000) throw new Error("Choose a smaller JPG, PNG or WebP photo.");
+  const stream = await streamResponse({
+    model: "openai/gpt-6-astra",
+    instructions: `You estimate nutrition from a meal photo for 4Core. Use this real context for dietary preferences and age: ${JSON.stringify({ age: ctx.age, diet: ctx.diet, goal: ctx.goal })}. Do not give medical advice or supplement dosing. Return only the requested structured estimate.`,
+    input: [{ role: "user", content: [
+      { type: "input_text", text: "Estimate this meal's name, portion, calories, protein, carbs and fat. Use null for the brand when unknown. The note must mention that it is a visual estimate." },
+      { type: "input_image", image_url: imageDataUrl, detail: "auto" },
+    ] }],
+    text: { format: { type: "json_schema", name: "meal_estimate", strict: true, schema: {
+      type: "object", additionalProperties: false,
+      properties: {
+        name: { type: "string" }, brand: { type: ["string", "null"] }, servingLabel: { type: "string" },
+        kcal: { type: "number" }, protein: { type: "number" }, carbs: { type: "number" }, fat: { type: "number" }, note: { type: "string" },
+      },
+      required: ["name", "brand", "servingLabel", "kcal", "protein", "carbs", "fat", "note"],
+    } } },
+    max_output_tokens: 512,
+  });
+  let text = "";
+  for await (const event of stream) if (event.type === "response.output_text.delta") text += event.delta;
+  const parsed = JSON.parse(text) as MealPhotoEstimate;
+  return { ...parsed, kcal: Math.round(parsed.kcal), protein: Math.round(parsed.protein), carbs: Math.round(parsed.carbs), fat: Math.round(parsed.fat) };
 }

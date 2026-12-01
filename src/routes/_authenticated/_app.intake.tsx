@@ -6,14 +6,14 @@ import { FirstRunTip, InfoButton } from "@/components/fc/Help";
 import { CaffeineIcon, CarbsIcon, CreatineIcon, FatIcon, FibreIcon, MealIcon, MoreHorizontalIcon, ProteinIcon, WaterGlassIcon } from "@/components/fc/icons";
 import { CaffeineCard, Chip, EmptyState, F, PageHeader, SegmentedControl, Sheet, Tag, body, card, grid } from "@/components/fc/ui";
 import { formatLitres } from "@/lib/fc/cores";
-import { WEEK_FIXED, longDate, skuById } from "@/lib/fc/data";
+import { longDate, skuById, todayKey } from "@/lib/fc/data";
 import { sumNutrients } from "@/lib/fc/foods";
 import { goalLabel } from "@/lib/fc/goals";
 import { pageHead } from "@/lib/fc/head";
 import { fmtGrams, fmtInt } from "@/lib/fc/simple";
 import { MEALS, useDemo, useTodayLog, useTodayTotals, type LogEntry, type MealType } from "@/lib/fc/store";
 
-export const Route = createFileRoute("/_app/intake")({
+export const Route = createFileRoute("/_authenticated/_app/intake")({
   head: pageHead("Fuel", "Daily calories, macros, meals, nutrients and trends alongside your 4Core intake."),
   component: Fuel,
 });
@@ -77,9 +77,15 @@ function Fuel() {
     date.setDate(date.getDate() - (6 - i));
     return date.toLocaleDateString("en-GB", { weekday: "narrow" });
   });
-  const weekCaf = [...WEEK_FIXED, total.caffeine];
+  const recentDays = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (5 - index));
+    return date.toLocaleDateString("en-CA");
+  });
+  const weekCaf = [...recentDays.map((date) => sumNutrients(s.log.filter((entry) => entry.date === date).map((entry) => entry.nutrients)).caffeine), total.caffeine];
   const avgCaf = Math.round(weekCaf.reduce((a, b) => a + b, 0) / 7);
-  const trendVals = [...s.weekHistory.map((d) => trendMode === "kcal" ? d.kcal : d.protein), trendMode === "kcal" ? total.kcal : Math.round(total.protein)];
+  const historicalTrend = recentDays.map((date) => sumNutrients(s.log.filter((entry) => entry.date === date).map((entry) => entry.nutrients)));
+  const trendVals = [...historicalTrend.map((day) => trendMode === "kcal" ? day.kcal : Math.round(day.protein)), trendMode === "kcal" ? total.kcal : Math.round(total.protein)];
   const trendTarget = trendMode === "kcal" ? targets.kcal : targets.protein;
   const trendMax = Math.max(trendTarget * 1.2, ...trendVals, 100);
   const trendAvg = Math.round(trendVals.reduce((a, b) => a + b, 0) / 7);
@@ -147,7 +153,7 @@ function Fuel() {
                     <MacroBar icon={<FatIcon size={16} color="var(--fc-text-muted)" />} label="Fat" value={total.fat} target={targets.fat} color="var(--fc-text-muted)" />
                   </div>
                 </div>
-                <FirstRunTip id="tip-fuel" text="Use the purple + button to log meals, water or scan a can." />
+                <FirstRunTip id="tip-fuel" text="Use the purple + button to log meals, water or scan a food barcode." />
               </section>
 
               <section style={{ ...card, gridColumn: "1 / -1" }}>
@@ -211,7 +217,6 @@ function Fuel() {
                           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                             <span style={F.sub}>{entry.servingLabel}</span>
                             {entry.kind === "4core" && <Tag>4Core</Tag>}
-                            {entry.pts > 0 && <span style={{ ...F.ocr, color: "var(--fc-accent-text)" }}>+{entry.pts} pts</span>}
                           </div>
                         </div>
                         <div style={{ textAlign: "right", flexShrink: 0, ...F.ocr }}>{fmtInt(entry.nutrients.kcal)} kcal<br /><span style={{ color: "var(--fc-accent-text)" }}>{fmtGrams(entry.nutrients.protein)} P</span></div>

@@ -289,6 +289,49 @@ export function isoWeekKey(dateStr: string): string {
   return `${dt.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 
+export function dateKeyInTimeZone(nowMs: number, timeZone: string): string {
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(nowMs));
+    const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+    return `${value("year")}-${value("month")}-${value("day")}`;
+  } catch {
+    return dateKeyInTimeZone(nowMs, "Europe/London");
+  }
+}
+
+function shiftDateKey(dateKey: string, days: number): string {
+  const [year = 2026, month = 1, day = 1] = dateKey.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+  return date.toISOString().slice(0, 10);
+}
+
+export function londonWeekStartKey(nowMs = Date.now()): string {
+  const local = dateKeyInTimeZone(nowMs, "Europe/London");
+  const [year = 2026, month = 1, day = 1] = local.split("-").map(Number);
+  const dayOfWeek = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return shiftDateKey(local, dayOfWeek === 0 ? -6 : 1 - dayOfWeek);
+}
+
+export function weeklyXpFromLedger(events: Array<{ date: string; xp: number }>, nowMs = Date.now()): number {
+  const start = londonWeekStartKey(nowMs);
+  const end = shiftDateKey(start, 7);
+  return events.filter((event) => event.date >= start && event.date < end).reduce((sum, event) => sum + event.xp, 0);
+}
+
+export function calculateStreakFromDates(activityDates: string[], today: string): number {
+  const days = [...new Set(activityDates)].filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day) && day <= today).sort((a, b) => b.localeCompare(a));
+  const latest = days[0];
+  if (!latest || latest < shiftDateKey(today, -1)) return 0;
+  let streak = 0;
+  let expected = latest;
+  for (const day of days) {
+    if (day !== expected) break;
+    streak += 1;
+    expected = shiftDateKey(expected, -1);
+  }
+  return streak;
+}
+
 export function xpForLevel(level: number): number {
   if (level <= 1) return 0;
   return 50 * level * (level - 1);
@@ -703,7 +746,7 @@ export function resolveSundayLeague(state: GameState, nowMs = Date.now()): { sta
     toTier = LEAGUE_TIERS[tierIdx - 1]!;
   }
 
-  const pointsWon = rank === 1 ? 30 : rank === 2 ? 20 : rank === 3 ? 10 : 0;
+  const pointsWon = 0;
   const weekKey = isoWeekKey(dateKeyFrom(nowMs, state.dayOffset));
   const result: SundayResult = {
     weekKey,
@@ -980,7 +1023,7 @@ export function freshUserGameState(nowMs = Date.now()): GameState {
     walletRewards: [],
     badges: [],
     leagueTier: "Bronze",
-    leagueMembers: seedGoldLeague("You", 0),
+    leagueMembers: [],
     leaguePushTimestamps: [],
     sundayResult: null,
     privacy: {
@@ -995,7 +1038,7 @@ export function freshUserGameState(nowMs = Date.now()): GameState {
     queuedCelebrations: [],
     recapForceVisibleDate: null,
     friends: [],
-    communityProgress: 18420,
+    communityProgress: 0,
     communityTarget: 25000,
     allDailyQuestsBonusDate: null,
   };

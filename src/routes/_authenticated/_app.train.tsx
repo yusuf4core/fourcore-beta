@@ -4,20 +4,19 @@ import { toast } from "sonner";
 import { FirstRunTip, InfoButton } from "@/components/fc/Help";
 import { MoreHorizontalIcon, PrIcon, StrengthIcon } from "@/components/fc/icons";
 import { Chip, EmptyState, F, PageHeader, SegmentedControl, Sheet, Tag, body, card, grid } from "@/components/fc/ui";
-import { TrainTogetherSheet } from "@/components/fc/SocialSheets";
+import { ComingSoonInfo } from "@/components/fc/ComingSoon";
 import { todayKey } from "@/lib/fc/data";
 import { PROGRAMMES, est1RM, getWeekSchedule, programmeById } from "@/lib/fc/programmes";
 import { pageHead } from "@/lib/fc/head";
 import { bestLiftLabel, fmtInt, loadLabel, sessionDisplayName } from "@/lib/fc/simple";
-import { isUnder16, useDemo } from "@/lib/fc/store";
+import { useDemo } from "@/lib/fc/store";
 
-export const Route = createFileRoute("/_app/train")({
+export const Route = createFileRoute("/_authenticated/_app/train")({
   head: pageHead("Training", "Your plan, workout history and lift progress without the clutter."),
   component: Train,
 });
 
 type Segment = "plan" | "history" | "progress";
-const CARDIO_SYNCED = [{ id: "cardio-1", dayLabel: "Wed", title: "Run · 6.2 km · 34 min", source: "Apple Health", load: "moderate" as const }];
 const MAIN_LIFTS = [
   { id: "back-squat", label: "Back Squat" },
   { id: "bench-press", label: "Bench Press" },
@@ -36,12 +35,9 @@ function Train() {
   };
   const [progOpen, setProgOpen] = useState(false);
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
-  const [trainTogetherOpen, setTrainTogetherOpen] = useState(false);
   const [liftId, setLiftId] = useState("back-squat");
   const prog = programmeById(s.programmeId);
-  const under16 = isUnder16(s.dob);
   const simple = !s.advancedStats;
-  const activeTrainTogether = s.social.trainTogether.find((t) => t.status === "active");
   const schedule = getWeekSchedule(prog, s.workoutLog, s.programmeWeek);
   const nextDay = schedule.todaySession ?? schedule.nextSession;
   const isRestToday = !schedule.todaySession;
@@ -202,16 +198,7 @@ function Train() {
               </section>
               <section style={{ ...card, gridColumn: "1 / -1" }}>
                 <h2 style={{ ...F.bebas, margin: 0 }}>Synced cardio</h2>
-                {(s.apps.apple || s.apps.strava) ? CARDIO_SYNCED.map((cardio) => (
-                  <div key={cardio.id} style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                    <span style={{ ...F.bebas, width: 40, color: "var(--fc-accent-text)" }}>{cardio.dayLabel}</span>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: 16 }}>{cardio.title}</div>
-                      <div style={F.sub}>Synced via {s.apps.strava ? "Strava" : cardio.source}</div>
-                    </div>
-                    <Tag>{cardio.load}</Tag>
-                  </div>
-                )) : <EmptyState title="No synced cardio" message="Connect Apple Health or Strava to bring sessions into your week." action={<button className="fc-btn-secondary" onClick={() => nav({ to: "/profile", search: { view: "apps" } })}>Connect apps</button>} />}
+                <EmptyState title="Synced cardio is coming soon" message="Apple Health, Health Connect, Garmin, Strava and other wearable sessions will appear here." action={<div style={{ display: "inline-flex", gap: 8 }}><button className="fc-btn-secondary" disabled>Connect apps</button><ComingSoonInfo title="Health and wearable connections" detail="Read your real cardio sessions, sleep and recovery from your chosen apps and devices." /></div>} />
               </section>
             </div>
           )}
@@ -278,16 +265,6 @@ function Train() {
       </Sheet>
       <Sheet open={sessionMenuOpen} onClose={() => setSessionMenuOpen(false)} title={nextTitle}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {!under16 && (
-            <button
-              type="button"
-              className="fc-btn-secondary"
-              style={{ border: 0, background: "var(--fc-surface-2)" }}
-              onClick={() => { setSessionMenuOpen(false); setTrainTogetherOpen(true); }}
-            >
-              {activeTrainTogether ? `Training with ${activeTrainTogether.friendName.split(" ")[0]}` : "Train together"}
-            </button>
-          )}
           <button
             type="button"
             className="fc-btn-secondary"
@@ -298,12 +275,6 @@ function Train() {
           </button>
         </div>
       </Sheet>
-      <TrainTogetherSheet
-        open={trainTogetherOpen}
-        sessionId={nextDay.id}
-        sessionTitle={nextDay.title}
-        onClose={() => setTrainTogetherOpen(false)}
-      />
     </div>
   );
 }

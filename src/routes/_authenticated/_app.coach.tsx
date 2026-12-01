@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import { CoachAvatar, FourMark } from "@/components/fc/Brand";
 import {
-  CanActionCard,
   CoachMarkdown,
   MealActionCard,
   ReminderActionCard,
@@ -28,9 +27,10 @@ import {
 import { todayKey } from "@/lib/fc/data";
 import { pageHead } from "@/lib/fc/head";
 import { useDemo } from "@/lib/fc/store";
+import { supabase } from "@/integrations/supabase/client";
 import type { MealPhotoEstimate } from "@/lib/ai/coach.server";
 
-export const Route = createFileRoute("/_app/coach")({
+export const Route = createFileRoute("/_authenticated/_app/coach")({
   validateSearch: (search): { q?: string; snap?: string } => {
     const q = typeof search["q"] === "string" ? search["q"].trim() : "";
     const snap = search["snap"] === "1" ? "1" : "";
@@ -90,7 +90,13 @@ function CoachPage() {
   const ctxRef = useRef(ctx);
   ctxRef.current = ctx;
 
-  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/coach", body: () => ({ context: ctxRef.current }) }), []);
+  const transport = useMemo(() => new DefaultChatTransport({
+    api: "/api/coach",
+    headers: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      return session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {};
+    },
+  }), []);
   // Coach always opens fresh; archive any leftover messages from an earlier visit.
   useEffect(() => {
     if (s.coachMessages.length > 0) {
@@ -100,7 +106,7 @@ function CoachPage() {
   }, []);
 
   const { messages, setMessages, sendMessage, status, stop } = useChat({
-    id: "4core-coach-demo",
+    id: "4core-coach",
     messages: [],
     transport,
     onError: (error) => setErrMsg(error.message || "Coach could not reply right now. Try again in a moment."),
@@ -202,7 +208,7 @@ function CoachPage() {
     if (!clean || busy) return;
     setErrMsg(null);
     if (s.offline) {
-      setErrMsg("You're offline. Turn off Demo: offline in Profile to chat with AI Coach.");
+      setErrMsg("You're offline. Reconnect to chat with AI Coach.");
       return;
     }
     for (const pref of extractSessionPreferences(clean)) {
@@ -218,7 +224,7 @@ function CoachPage() {
     if (!file || busy) return;
     setErrMsg(null);
     if (s.offline) {
-      setErrMsg("You're offline. Turn off Demo: offline in Profile to snap a meal.");
+      setErrMsg("You're offline. Reconnect to snap a meal.");
       return;
     }
     setPhotoBusy(true);
@@ -234,10 +240,14 @@ function CoachPage() {
       const nextWithUser = [...messages, userMsg];
       setMessages(nextWithUser);
 
+      const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch("/api/coach-meal-photo", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageDataUrl: dataUrl, context: ctxRef.current }),
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ imageDataUrl: dataUrl }),
       });
       if (!res.ok) {
         const err = (await res.json().catch(() => ({}))) as { error?: string };
@@ -497,15 +507,6 @@ function CoachPage() {
                         onDone={() => markDone(`water-${message.id}`)}
                       />
                     )}
-                    {parsed?.can && (
-                      <CanActionCard
-                        can={parsed.can}
-                        ctx={ctx}
-                        done={Boolean(doneActions[`can-${message.id}`])}
-                        onDone={() => markDone(`can-${message.id}`)}
-                      />
-                    )}
-
                     {isLatestAssistant && followUps.length > 0 && (
                       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} aria-label="Follow-up suggestions">
                         {followUps.map((chip) => (

@@ -1,15 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { InfoButton } from "@/components/fc/Help";
 import { StreakIcon } from "@/components/fc/icons";
 import { WeeklyRecapStory } from "@/components/fc/WeeklyRecapStory";
+import { ComingSoonInfo } from "@/components/fc/ComingSoon";
 import { Chip, F, PageHeader, body, card } from "@/components/fc/ui";
 import { formatStreakLabel } from "@/lib/fc/onboarding";
 import {
-  FREEZE_COST_POINTS,
   MAX_FREEZES,
-  REPAIR_COST_POINTS,
   STREAK_MILESTONES,
   dateKeyFrom,
   effectiveStreakDate,
@@ -19,7 +17,7 @@ import {
 import { pageHead } from "@/lib/fc/head";
 import { useDemo } from "@/lib/fc/store";
 
-export const Route = createFileRoute("/_app/streak")({
+export const Route = createFileRoute("/_authenticated/_app/streak")({
   head: pageHead("Streak", "Your daily streak, month calendar, freezes and milestone rewards."),
   component: StreakScreen,
 });
@@ -63,18 +61,6 @@ function StreakScreen() {
   const next = nextStreakMilestone(game.streakDays, game.milestoneDays);
   const { monthLabel, cells } = buildMonthGrid(game.dayOffset);
 
-  const onBuyFreeze = () => {
-    const res = s.buyStreakFreeze();
-    if (res.ok) toast.success("Streak freeze added");
-    else toast.error(res.reason ?? "Could not add freeze");
-  };
-
-  const onRepair = () => {
-    const res = s.repairMissedStreak();
-    if (res.ok) toast.success("Streak repaired");
-    else toast.error(res.reason ?? "Could not repair streak");
-  };
-
   return (
     <div className="fc-page" style={{ background: "var(--fc-bg)" }}>
       <PageHeader title="Streak" backTo="/today" backLabel="Today" />
@@ -112,19 +98,6 @@ function StreakScreen() {
               <div style={{ fontWeight: 700, fontSize: 16 }}>Streak frozen. 1 freeze used, {game.lastFreezeNotice.remaining} left.</div>
               <div style={F.sub}>Your streak stayed intact for {game.lastFreezeNotice.date}.</div>
               <button type="button" className="fc-btn-secondary" style={{ alignSelf: "flex-start" }} onClick={() => s.dismissFreezeNotice()}>Dismiss</button>
-            </section>
-          )}
-
-          {game.repairOffer && (
-            <section style={{ ...card, background: "var(--fc-warn-bg)", borderColor: "var(--fc-warn)" }}>
-              <div style={{ ...F.label, color: "var(--fc-warn)" }}>Missed day</div>
-              <div style={{ fontWeight: 700, fontSize: 18 }}>Restore your {game.repairOffer.previousStreak}-day streak</div>
-              <p style={{ ...F.sub, margin: 0, color: "var(--fc-text)" }}>
-                Available within 48 hours for {REPAIR_COST_POINTS} points, once a month. You have {s.points} points.
-              </p>
-              <button type="button" className="fc-btn" style={{ alignSelf: "flex-start" }} onClick={onRepair}>
-                Repair for {REPAIR_COST_POINTS} pts
-              </button>
             </section>
           )}
 
@@ -175,15 +148,8 @@ function StreakScreen() {
               <h2 id="freeze-title" style={{ ...F.title, fontSize: 20, margin: 0 }}>Streak freezes</h2>
               <span style={{ ...F.data, fontWeight: 700 }}>{game.freezes} / {MAX_FREEZES} held</span>
             </div>
-            <p style={{ ...F.sub, margin: 0 }}>
-              Earn 1 freeze every 7 streak days, or buy 1 for {FREEZE_COST_POINTS} points. Freezes cover a missed day automatically.
-            </p>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-              <button type="button" className="fc-btn-secondary" disabled={game.freezes >= MAX_FREEZES} onClick={onBuyFreeze}>
-                {game.freezes >= MAX_FREEZES ? "Max freezes held" : `Buy 1 freeze (${FREEZE_COST_POINTS} pts)`}
-              </button>
-              <span style={F.sub}>Points balance: {s.points} pts</span>
-            </div>
+            <p style={{ ...F.sub, margin: 0 }}>Earn 1 freeze every 7 streak days. Freezes cover a missed day automatically.</p>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><button type="button" className="fc-btn-secondary" disabled>Buy a freeze</button><ComingSoonInfo title="Points, rewards and offers" detail="Points are coming soon. When 4Core cans launch, scan the code under the tab to earn points and unlock rewards." /></div>
           </section>
 
           <section style={card} aria-labelledby="mile-title">
@@ -198,7 +164,6 @@ function StreakScreen() {
                   m.badgeId ? "Badge" : "",
                   m.xp > 0 ? `${m.xp} XP` : "",
                   m.freezes > 0 ? `${m.freezes} freeze` : "",
-                  m.walletTitle ?? "",
                 ].filter(Boolean).join(" · ");
                 return (
                   <div key={m.days} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "12px 0", borderTop: "1px solid var(--fc-border)" }}>

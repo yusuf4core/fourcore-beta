@@ -4,6 +4,7 @@ import { HexRing } from "./HexCores";
 import { InfoIcon, StreakIcon } from "./icons";
 import { F, StreakBadge } from "./ui";
 import { formatLitres } from "@/lib/fc/cores";
+import { AppleComingSoonButton, EmailAuthForm, GoogleButton } from "./AuthControls";
 import {
   ageBandDefaults,
   buildOnboardingWeekPlan,
@@ -170,11 +171,7 @@ export function FirstLogStep({
             <button type="button" className="fc-btn" style={{ width: "100%" }} onClick={onLogWater}>
               Log a glass of water
             </button>
-            {pending.canCode && (
-              <button type="button" className="fc-btn-secondary" style={{ width: "100%" }} onClick={onScanCan}>
-                Scan a can
-              </button>
-            )}
+
           </>
         ) : (
           <>
@@ -194,108 +191,65 @@ export function FirstLogStep({
 export function SaveProgressStep({
   pending,
   age,
+  saving,
+  error,
   onToggleHealth,
   onToggleMarketing,
   onCommit,
+  onEmailConfirmation,
   onOpenPrivacy,
 }: {
   pending: PendingOnboarding;
   age: number;
+  saving: boolean;
+  error: string;
   onToggleHealth: (v: boolean) => void;
   onToggleMarketing: (v: boolean) => void;
-  onCommit: (provider: "apple" | "google" | "email", firstName?: string) => void;
+  onCommit: (provider: "google" | "email", firstName?: string) => void;
+  onEmailConfirmation: () => void;
   onOpenPrivacy: () => void;
 }) {
   const [emailMode, setEmailMode] = useState(false);
   const [firstName, setFirstName] = useState("");
   const defaults = ageBandDefaults(age);
-  const disabled = !pending.healthConsent;
+  const disabled = !pending.healthConsent || saving;
   return (
     <>
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <h1 style={h1Style}>Save your progress</h1>
-          <p style={{ ...F.sub, margin: 0 }}>Keep your plan, streak and points.</p>
+          <p style={{ ...F.sub, margin: 0 }}>Keep your plan, first log and streak on every device.</p>
         </div>
-        {pending.canCode && (
-          <div style={{ padding: "10px 14px", borderRadius: 12, background: "var(--fc-accent-soft)", color: "var(--fc-accent-text)", fontSize: 14, fontWeight: 600 }}>
-            +10 points from your can will be added now.
-          </div>
-        )}
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer", padding: 14, borderRadius: 14, background: "var(--fc-surface)" }}>
-            <input
-              type="checkbox"
-              checked={pending.healthConsent}
-              onChange={(e) => onToggleHealth(e.target.checked)}
-              style={{ width: 22, height: 22, marginTop: 2, accentColor: "#5802ae", flexShrink: 0 }}
-            />
-            <span style={{ fontSize: 15, lineHeight: 1.45 }}>
-              I agree 4Core uses my health and training data to build my plan.
-            </span>
+            <input type="checkbox" checked={pending.healthConsent} onChange={(e) => onToggleHealth(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2, accentColor: "#5802ae", flexShrink: 0 }} />
+            <span style={{ fontSize: 15, lineHeight: 1.45 }}>I agree 4Core uses my health and training data to build my plan.</span>
           </label>
           {!defaults.hideMarketingCheckbox && (
             <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer", padding: 14, borderRadius: 14, background: "var(--fc-surface)" }}>
-              <input
-                type="checkbox"
-                checked={pending.marketingConsent}
-                onChange={(e) => onToggleMarketing(e.target.checked)}
-                style={{ width: 22, height: 22, marginTop: 2, accentColor: "#5802ae", flexShrink: 0 }}
-              />
-              <span style={{ fontSize: 15, lineHeight: 1.45, color: "var(--fc-text-muted)" }}>
-                Send me offers and news
-              </span>
+              <input type="checkbox" checked={pending.marketingConsent} onChange={(e) => onToggleMarketing(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2, accentColor: "#5802ae", flexShrink: 0 }} />
+              <span style={{ fontSize: 15, lineHeight: 1.45, color: "var(--fc-text-muted)" }}>Send me offers and news</span>
             </label>
           )}
         </div>
+        {error && <p role="alert" style={{ ...F.sub, color: "var(--fc-danger)", margin: 0 }}>{error}</p>}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <button type="button" className="fc-btn" style={{ width: "100%" }} disabled={disabled} onClick={() => onCommit("apple")}>
-          Continue with Apple
-        </button>
-        <button type="button" className="fc-btn-secondary" style={{ width: "100%" }} disabled={disabled} onClick={() => onCommit("google")}>
-          Continue with Google
-        </button>
+        <GoogleButton disabled={disabled} />
+        <AppleComingSoonButton />
         {!emailMode ? (
-          <button type="button" className="fc-btn-secondary" style={{ width: "100%" }} disabled={disabled} onClick={() => setEmailMode(true)}>
-            Use email
-          </button>
+          <button type="button" className="fc-btn-secondary" style={{ width: "100%" }} disabled={disabled} onClick={() => setEmailMode(true)}>Use email</button>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, borderRadius: 14, background: "var(--fc-surface)" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: 12, borderRadius: 14, background: "var(--fc-surface)" }}>
             <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <span style={{ fontSize: 14, fontWeight: 600, color: "var(--fc-text-muted)" }}>First name</span>
-              <input
-                type="text"
-                placeholder="Alex"
-                autoComplete="given-name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                style={{
-                  height: 48,
-                  padding: "0 14px",
-                  borderRadius: 10,
-                  border: "1px solid var(--fc-border-strong)",
-                  background: "var(--fc-input-bg)",
-                  color: "var(--fc-text)",
-                  fontSize: 16,
-                  fontWeight: 500,
-                }}
-              />
+              <input type="text" placeholder="Your first name" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={{ height: 48, padding: "0 14px", borderRadius: 10, border: "1px solid var(--fc-border-strong)", background: "var(--fc-input-bg)", color: "var(--fc-text)", fontSize: 16, fontWeight: 500 }} />
             </label>
-            <button
-              type="button"
-              className="fc-btn"
-              style={{ width: "100%" }}
-              disabled={disabled}
-              onClick={() => onCommit("email", firstName.trim() || "Alex")}
-            >
-              Continue with email
-            </button>
+            <EmailAuthForm mode="sign-up" disabled={disabled} firstName={firstName} onSignedIn={() => onCommit("email", firstName)} onSignedUp={onEmailConfirmation} />
           </div>
         )}
-        <button type="button" onClick={onOpenPrivacy} style={{ background: "transparent", border: 0, color: "var(--fc-text-muted)", fontSize: 14, fontWeight: 600, minHeight: 44 }}>
-          Privacy and terms
-        </button>
+        {saving && <p style={{ ...F.sub, margin: 0, textAlign: "center" }}>Saving your plan and first log…</p>}
+        <button type="button" onClick={onOpenPrivacy} style={{ background: "transparent", border: 0, color: "var(--fc-text-muted)", fontSize: 14, fontWeight: 600, minHeight: 44 }}>Privacy and terms</button>
       </div>
     </>
   );
@@ -319,7 +273,7 @@ export function InvitePostSignupStep({
         <div style={{ display: "flex", flexDirection: "column", gap: 18, paddingTop: 20 }}>
           <h1 style={h1Style}>You're all set</h1>
           <p style={{ ...F.body, color: "var(--fc-text-muted)", margin: 0 }}>
-            You can train, log and earn points like everyone else.
+            You can train, log, earn XP and build your streak like everyone else.
           </p>
           <div style={{ ...surfaceCard, flexDirection: "row", alignItems: "flex-start", gap: 10 }}>
             <InfoIcon size={20} color="var(--fc-accent-text)" style={{ marginTop: 2 }} />

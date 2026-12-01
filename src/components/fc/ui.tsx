@@ -243,7 +243,7 @@ export function AppHeader({
   showBell?: boolean | undefined;
 }) {
   const nav = useNavigate();
-  const points = useDemo((state) => state.points);
+  const xp = useDemo((state) => state.game.xp);
   const streakDays = useDemo((state) => state.streakDays);
   const secured = useDemo((state) => state.streakLastSecuredDate === todayKey());
   const name = useDemo((state) => state.name);
@@ -323,9 +323,8 @@ export function AppHeader({
             >
               <span>{streakDays}</span><StreakIcon size={16} />
             </Link>
-            <Link to="/rewards" aria-label={`${fmtInt(points)} points, open Rewards`} className="fc-points-pill">
-              <PointsIcon size={15} color="#ffffff" />
-              <CountUpNumber value={points} format={(n) => `${fmtInt(n)} pts`} />
+            <Link to="/squad" aria-label={`Level ${Math.max(1, Math.floor(xp / 500) + 1)}, open Squad`} className="fc-points-pill">
+              <span style={{ fontWeight: 700 }}>L{Math.max(1, Math.floor(xp / 500) + 1)}</span>
             </Link>
             {showBell && <NotificationBell />}
             <button

@@ -10,32 +10,37 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AppRouteImport } from './routes/_app'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as AppCoachRouteImport } from './routes/_app.coach'
-import { Route as AppIntakeRouteImport } from './routes/_app.intake'
-import { Route as AppLibraryRouteImport } from './routes/_app.library'
-import { Route as AppOffersRouteImport } from './routes/_app.offers'
-import { Route as AppProfileRouteImport } from './routes/_app.profile'
-import { Route as AppRewardsRouteImport } from './routes/_app.rewards'
-import { Route as AppScanRouteImport } from './routes/_app.scan'
-import { Route as AppSquadRouteImport } from './routes/_app.squad'
-import { Route as AppStreakRouteImport } from './routes/_app.streak'
-import { Route as AppTodayRouteImport } from './routes/_app.today'
-import { Route as AppTrainRouteImport } from './routes/_app.train'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/_app'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ApiCoachRouteImport } from './routes/api/coach'
 import { Route as ApiCoachMealPhotoRouteImport } from './routes/api/coach-meal-photo'
 import { Route as ClaimPointsRouteImport } from './routes/claim.$points'
 import { Route as InviteCodeRouteImport } from './routes/invite.$code'
-import { Route as WorkoutDayIdRouteImport } from './routes/workout.$dayId'
+import { Route as AuthenticatedAppCoachRouteImport } from './routes/_authenticated/_app.coach'
+import { Route as AuthenticatedAppIntakeRouteImport } from './routes/_authenticated/_app.intake'
+import { Route as AuthenticatedAppLibraryRouteImport } from './routes/_authenticated/_app.library'
+import { Route as AuthenticatedAppOffersRouteImport } from './routes/_authenticated/_app.offers'
+import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/_app.profile'
+import { Route as AuthenticatedAppRewardsRouteImport } from './routes/_authenticated/_app.rewards'
+import { Route as AuthenticatedAppScanRouteImport } from './routes/_authenticated/_app.scan'
+import { Route as AuthenticatedAppSquadRouteImport } from './routes/_authenticated/_app.squad'
+import { Route as AuthenticatedAppStreakRouteImport } from './routes/_authenticated/_app.streak'
+import { Route as AuthenticatedAppTodayRouteImport } from './routes/_authenticated/_app.today'
+import { Route as AuthenticatedAppTrainRouteImport } from './routes/_authenticated/_app.train'
+import { Route as AuthenticatedWorkoutDayIdRouteImport } from './routes/_authenticated/workout.$dayId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -43,60 +48,29 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppCoachRoute = AppCoachRouteImport.update({
-  id: '/coach',
-  path: '/coach',
-  getParentRoute: () => AppRoute,
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppIntakeRoute = AppIntakeRouteImport.update({
-  id: '/intake',
-  path: '/intake',
-  getParentRoute: () => AppRoute,
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppLibraryRoute = AppLibraryRouteImport.update({
-  id: '/library',
-  path: '/library',
-  getParentRoute: () => AppRoute,
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppOffersRoute = AppOffersRouteImport.update({
-  id: '/offers',
-  path: '/offers',
-  getParentRoute: () => AppRoute,
+const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AppProfileRoute = AppProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRewardsRoute = AppRewardsRouteImport.update({
-  id: '/rewards',
-  path: '/rewards',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppScanRoute = AppScanRouteImport.update({
-  id: '/scan',
-  path: '/scan',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSquadRoute = AppSquadRouteImport.update({
-  id: '/squad',
-  path: '/squad',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppStreakRoute = AppStreakRouteImport.update({
-  id: '/streak',
-  path: '/streak',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTodayRoute = AppTodayRouteImport.update({
-  id: '/today',
-  path: '/today',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTrainRoute = AppTrainRouteImport.update({
-  id: '/train',
-  path: '/train',
-  getParentRoute: () => AppRoute,
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiCoachRoute = ApiCoachRouteImport.update({
   id: '/api/coach',
@@ -118,79 +92,156 @@ const InviteCodeRoute = InviteCodeRouteImport.update({
   path: '/invite/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WorkoutDayIdRoute = WorkoutDayIdRouteImport.update({
-  id: '/workout/$dayId',
-  path: '/workout/$dayId',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedAppCoachRoute = AuthenticatedAppCoachRouteImport.update({
+  id: '/coach',
+  path: '/coach',
+  getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppIntakeRoute = AuthenticatedAppIntakeRouteImport.update({
+  id: '/intake',
+  path: '/intake',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppLibraryRoute = AuthenticatedAppLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppOffersRoute = AuthenticatedAppOffersRouteImport.update({
+  id: '/offers',
+  path: '/offers',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppRewardsRoute = AuthenticatedAppRewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppScanRoute = AuthenticatedAppScanRouteImport.update({
+  id: '/scan',
+  path: '/scan',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppSquadRoute = AuthenticatedAppSquadRouteImport.update({
+  id: '/squad',
+  path: '/squad',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppStreakRoute = AuthenticatedAppStreakRouteImport.update({
+  id: '/streak',
+  path: '/streak',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppTodayRoute = AuthenticatedAppTodayRouteImport.update({
+  id: '/today',
+  path: '/today',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppTrainRoute = AuthenticatedAppTrainRouteImport.update({
+  id: '/train',
+  path: '/train',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedWorkoutDayIdRoute =
+  AuthenticatedWorkoutDayIdRouteImport.update({
+    id: '/workout/$dayId',
+    path: '/workout/$dayId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
-  '/coach': typeof AppCoachRoute
-  '/intake': typeof AppIntakeRoute
-  '/library': typeof AppLibraryRoute
-  '/offers': typeof AppOffersRoute
-  '/profile': typeof AppProfileRoute
-  '/rewards': typeof AppRewardsRoute
-  '/scan': typeof AppScanRoute
-  '/squad': typeof AppSquadRoute
-  '/streak': typeof AppStreakRoute
-  '/today': typeof AppTodayRoute
-  '/train': typeof AppTrainRoute
+  '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/api/coach': typeof ApiCoachRoute
   '/api/coach-meal-photo': typeof ApiCoachMealPhotoRoute
   '/claim/$points': typeof ClaimPointsRoute
   '/invite/$code': typeof InviteCodeRoute
-  '/workout/$dayId': typeof WorkoutDayIdRoute
+  '/coach': typeof AuthenticatedAppCoachRoute
+  '/intake': typeof AuthenticatedAppIntakeRoute
+  '/library': typeof AuthenticatedAppLibraryRoute
+  '/offers': typeof AuthenticatedAppOffersRoute
+  '/profile': typeof AuthenticatedAppProfileRoute
+  '/rewards': typeof AuthenticatedAppRewardsRoute
+  '/scan': typeof AuthenticatedAppScanRoute
+  '/squad': typeof AuthenticatedAppSquadRoute
+  '/streak': typeof AuthenticatedAppStreakRoute
+  '/today': typeof AuthenticatedAppTodayRoute
+  '/train': typeof AuthenticatedAppTrainRoute
+  '/workout/$dayId': typeof AuthenticatedWorkoutDayIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
-  '/coach': typeof AppCoachRoute
-  '/intake': typeof AppIntakeRoute
-  '/library': typeof AppLibraryRoute
-  '/offers': typeof AppOffersRoute
-  '/profile': typeof AppProfileRoute
-  '/rewards': typeof AppRewardsRoute
-  '/scan': typeof AppScanRoute
-  '/squad': typeof AppSquadRoute
-  '/streak': typeof AppStreakRoute
-  '/today': typeof AppTodayRoute
-  '/train': typeof AppTrainRoute
+  '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/api/coach': typeof ApiCoachRoute
   '/api/coach-meal-photo': typeof ApiCoachMealPhotoRoute
   '/claim/$points': typeof ClaimPointsRoute
   '/invite/$code': typeof InviteCodeRoute
-  '/workout/$dayId': typeof WorkoutDayIdRoute
+  '/coach': typeof AuthenticatedAppCoachRoute
+  '/intake': typeof AuthenticatedAppIntakeRoute
+  '/library': typeof AuthenticatedAppLibraryRoute
+  '/offers': typeof AuthenticatedAppOffersRoute
+  '/profile': typeof AuthenticatedAppProfileRoute
+  '/rewards': typeof AuthenticatedAppRewardsRoute
+  '/scan': typeof AuthenticatedAppScanRoute
+  '/squad': typeof AuthenticatedAppSquadRoute
+  '/streak': typeof AuthenticatedAppStreakRoute
+  '/today': typeof AuthenticatedAppTodayRoute
+  '/train': typeof AuthenticatedAppTrainRoute
+  '/workout/$dayId': typeof AuthenticatedWorkoutDayIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_app': typeof AppRouteWithChildren
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/onboarding': typeof OnboardingRoute
-  '/_app/coach': typeof AppCoachRoute
-  '/_app/intake': typeof AppIntakeRoute
-  '/_app/library': typeof AppLibraryRoute
-  '/_app/offers': typeof AppOffersRoute
-  '/_app/profile': typeof AppProfileRoute
-  '/_app/rewards': typeof AppRewardsRoute
-  '/_app/scan': typeof AppScanRoute
-  '/_app/squad': typeof AppSquadRoute
-  '/_app/streak': typeof AppStreakRoute
-  '/_app/today': typeof AppTodayRoute
-  '/_app/train': typeof AppTrainRoute
+  '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
+  '/_authenticated/_app': typeof AuthenticatedAppRouteWithChildren
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/api/coach': typeof ApiCoachRoute
   '/api/coach-meal-photo': typeof ApiCoachMealPhotoRoute
   '/claim/$points': typeof ClaimPointsRoute
   '/invite/$code': typeof InviteCodeRoute
-  '/workout/$dayId': typeof WorkoutDayIdRoute
+  '/_authenticated/_app/coach': typeof AuthenticatedAppCoachRoute
+  '/_authenticated/_app/intake': typeof AuthenticatedAppIntakeRoute
+  '/_authenticated/_app/library': typeof AuthenticatedAppLibraryRoute
+  '/_authenticated/_app/offers': typeof AuthenticatedAppOffersRoute
+  '/_authenticated/_app/profile': typeof AuthenticatedAppProfileRoute
+  '/_authenticated/_app/rewards': typeof AuthenticatedAppRewardsRoute
+  '/_authenticated/_app/scan': typeof AuthenticatedAppScanRoute
+  '/_authenticated/_app/squad': typeof AuthenticatedAppSquadRoute
+  '/_authenticated/_app/streak': typeof AuthenticatedAppStreakRoute
+  '/_authenticated/_app/today': typeof AuthenticatedAppTodayRoute
+  '/_authenticated/_app/train': typeof AuthenticatedAppTrainRoute
+  '/_authenticated/workout/$dayId': typeof AuthenticatedWorkoutDayIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/onboarding'
+    | '/privacy'
+    | '/reset-password'
+    | '/terms'
+    | '/admin'
+    | '/api/coach'
+    | '/api/coach-meal-photo'
+    | '/claim/$points'
+    | '/invite/$code'
     | '/coach'
     | '/intake'
     | '/library'
@@ -202,15 +253,19 @@ export interface FileRouteTypes {
     | '/streak'
     | '/today'
     | '/train'
-    | '/api/coach'
-    | '/api/coach-meal-photo'
-    | '/claim/$points'
-    | '/invite/$code'
     | '/workout/$dayId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/onboarding'
+    | '/privacy'
+    | '/reset-password'
+    | '/terms'
+    | '/admin'
+    | '/api/coach'
+    | '/api/coach-meal-photo'
+    | '/claim/$points'
+    | '/invite/$code'
     | '/coach'
     | '/intake'
     | '/library'
@@ -222,43 +277,46 @@ export interface FileRouteTypes {
     | '/streak'
     | '/today'
     | '/train'
-    | '/api/coach'
-    | '/api/coach-meal-photo'
-    | '/claim/$points'
-    | '/invite/$code'
     | '/workout/$dayId'
   id:
     | '__root__'
     | '/'
-    | '/_app'
+    | '/_authenticated'
     | '/onboarding'
-    | '/_app/coach'
-    | '/_app/intake'
-    | '/_app/library'
-    | '/_app/offers'
-    | '/_app/profile'
-    | '/_app/rewards'
-    | '/_app/scan'
-    | '/_app/squad'
-    | '/_app/streak'
-    | '/_app/today'
-    | '/_app/train'
+    | '/privacy'
+    | '/reset-password'
+    | '/terms'
+    | '/_authenticated/_app'
+    | '/_authenticated/admin'
     | '/api/coach'
     | '/api/coach-meal-photo'
     | '/claim/$points'
     | '/invite/$code'
-    | '/workout/$dayId'
+    | '/_authenticated/_app/coach'
+    | '/_authenticated/_app/intake'
+    | '/_authenticated/_app/library'
+    | '/_authenticated/_app/offers'
+    | '/_authenticated/_app/profile'
+    | '/_authenticated/_app/rewards'
+    | '/_authenticated/_app/scan'
+    | '/_authenticated/_app/squad'
+    | '/_authenticated/_app/streak'
+    | '/_authenticated/_app/today'
+    | '/_authenticated/_app/train'
+    | '/_authenticated/workout/$dayId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AppRoute: typeof AppRouteWithChildren
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   OnboardingRoute: typeof OnboardingRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  TermsRoute: typeof TermsRoute
   ApiCoachRoute: typeof ApiCoachRoute
   ApiCoachMealPhotoRoute: typeof ApiCoachMealPhotoRoute
   ClaimPointsRoute: typeof ClaimPointsRoute
   InviteCodeRoute: typeof InviteCodeRoute
-  WorkoutDayIdRoute: typeof WorkoutDayIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -270,11 +328,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app': {
-      id: '/_app'
+    '/_authenticated': {
+      id: '/_authenticated'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AppRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -284,82 +342,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/coach': {
-      id: '/_app/coach'
-      path: '/coach'
-      fullPath: '/coach'
-      preLoaderRoute: typeof AppCoachRouteImport
-      parentRoute: typeof AppRoute
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/intake': {
-      id: '/_app/intake'
-      path: '/intake'
-      fullPath: '/intake'
-      preLoaderRoute: typeof AppIntakeRouteImport
-      parentRoute: typeof AppRoute
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/library': {
-      id: '/_app/library'
-      path: '/library'
-      fullPath: '/library'
-      preLoaderRoute: typeof AppLibraryRouteImport
-      parentRoute: typeof AppRoute
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/offers': {
-      id: '/_app/offers'
-      path: '/offers'
-      fullPath: '/offers'
-      preLoaderRoute: typeof AppOffersRouteImport
-      parentRoute: typeof AppRoute
+    '/_authenticated/_app': {
+      id: '/_authenticated/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedAppRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_app/profile': {
-      id: '/_app/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AppProfileRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/rewards': {
-      id: '/_app/rewards'
-      path: '/rewards'
-      fullPath: '/rewards'
-      preLoaderRoute: typeof AppRewardsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/scan': {
-      id: '/_app/scan'
-      path: '/scan'
-      fullPath: '/scan'
-      preLoaderRoute: typeof AppScanRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/squad': {
-      id: '/_app/squad'
-      path: '/squad'
-      fullPath: '/squad'
-      preLoaderRoute: typeof AppSquadRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/streak': {
-      id: '/_app/streak'
-      path: '/streak'
-      fullPath: '/streak'
-      preLoaderRoute: typeof AppStreakRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/today': {
-      id: '/_app/today'
-      path: '/today'
-      fullPath: '/today'
-      preLoaderRoute: typeof AppTodayRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/train': {
-      id: '/_app/train'
-      path: '/train'
-      fullPath: '/train'
-      preLoaderRoute: typeof AppTrainRouteImport
-      parentRoute: typeof AppRoute
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/coach': {
       id: '/api/coach'
@@ -389,55 +405,150 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InviteCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/workout/$dayId': {
-      id: '/workout/$dayId'
+    '/_authenticated/_app/coach': {
+      id: '/_authenticated/_app/coach'
+      path: '/coach'
+      fullPath: '/coach'
+      preLoaderRoute: typeof AuthenticatedAppCoachRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/intake': {
+      id: '/_authenticated/_app/intake'
+      path: '/intake'
+      fullPath: '/intake'
+      preLoaderRoute: typeof AuthenticatedAppIntakeRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/library': {
+      id: '/_authenticated/_app/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof AuthenticatedAppLibraryRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/offers': {
+      id: '/_authenticated/_app/offers'
+      path: '/offers'
+      fullPath: '/offers'
+      preLoaderRoute: typeof AuthenticatedAppOffersRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/profile': {
+      id: '/_authenticated/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedAppProfileRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/rewards': {
+      id: '/_authenticated/_app/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof AuthenticatedAppRewardsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/scan': {
+      id: '/_authenticated/_app/scan'
+      path: '/scan'
+      fullPath: '/scan'
+      preLoaderRoute: typeof AuthenticatedAppScanRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/squad': {
+      id: '/_authenticated/_app/squad'
+      path: '/squad'
+      fullPath: '/squad'
+      preLoaderRoute: typeof AuthenticatedAppSquadRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/streak': {
+      id: '/_authenticated/_app/streak'
+      path: '/streak'
+      fullPath: '/streak'
+      preLoaderRoute: typeof AuthenticatedAppStreakRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/today': {
+      id: '/_authenticated/_app/today'
+      path: '/today'
+      fullPath: '/today'
+      preLoaderRoute: typeof AuthenticatedAppTodayRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/train': {
+      id: '/_authenticated/_app/train'
+      path: '/train'
+      fullPath: '/train'
+      preLoaderRoute: typeof AuthenticatedAppTrainRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/workout/$dayId': {
+      id: '/_authenticated/workout/$dayId'
       path: '/workout/$dayId'
       fullPath: '/workout/$dayId'
-      preLoaderRoute: typeof WorkoutDayIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedWorkoutDayIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
-interface AppRouteChildren {
-  AppCoachRoute: typeof AppCoachRoute
-  AppIntakeRoute: typeof AppIntakeRoute
-  AppLibraryRoute: typeof AppLibraryRoute
-  AppOffersRoute: typeof AppOffersRoute
-  AppProfileRoute: typeof AppProfileRoute
-  AppRewardsRoute: typeof AppRewardsRoute
-  AppScanRoute: typeof AppScanRoute
-  AppSquadRoute: typeof AppSquadRoute
-  AppStreakRoute: typeof AppStreakRoute
-  AppTodayRoute: typeof AppTodayRoute
-  AppTrainRoute: typeof AppTrainRoute
+interface AuthenticatedAppRouteChildren {
+  AuthenticatedAppCoachRoute: typeof AuthenticatedAppCoachRoute
+  AuthenticatedAppIntakeRoute: typeof AuthenticatedAppIntakeRoute
+  AuthenticatedAppLibraryRoute: typeof AuthenticatedAppLibraryRoute
+  AuthenticatedAppOffersRoute: typeof AuthenticatedAppOffersRoute
+  AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
+  AuthenticatedAppRewardsRoute: typeof AuthenticatedAppRewardsRoute
+  AuthenticatedAppScanRoute: typeof AuthenticatedAppScanRoute
+  AuthenticatedAppSquadRoute: typeof AuthenticatedAppSquadRoute
+  AuthenticatedAppStreakRoute: typeof AuthenticatedAppStreakRoute
+  AuthenticatedAppTodayRoute: typeof AuthenticatedAppTodayRoute
+  AuthenticatedAppTrainRoute: typeof AuthenticatedAppTrainRoute
 }
 
-const AppRouteChildren: AppRouteChildren = {
-  AppCoachRoute: AppCoachRoute,
-  AppIntakeRoute: AppIntakeRoute,
-  AppLibraryRoute: AppLibraryRoute,
-  AppOffersRoute: AppOffersRoute,
-  AppProfileRoute: AppProfileRoute,
-  AppRewardsRoute: AppRewardsRoute,
-  AppScanRoute: AppScanRoute,
-  AppSquadRoute: AppSquadRoute,
-  AppStreakRoute: AppStreakRoute,
-  AppTodayRoute: AppTodayRoute,
-  AppTrainRoute: AppTrainRoute,
+const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
+  AuthenticatedAppCoachRoute: AuthenticatedAppCoachRoute,
+  AuthenticatedAppIntakeRoute: AuthenticatedAppIntakeRoute,
+  AuthenticatedAppLibraryRoute: AuthenticatedAppLibraryRoute,
+  AuthenticatedAppOffersRoute: AuthenticatedAppOffersRoute,
+  AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
+  AuthenticatedAppRewardsRoute: AuthenticatedAppRewardsRoute,
+  AuthenticatedAppScanRoute: AuthenticatedAppScanRoute,
+  AuthenticatedAppSquadRoute: AuthenticatedAppSquadRoute,
+  AuthenticatedAppStreakRoute: AuthenticatedAppStreakRoute,
+  AuthenticatedAppTodayRoute: AuthenticatedAppTodayRoute,
+  AuthenticatedAppTrainRoute: AuthenticatedAppTrainRoute,
 }
 
-const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+const AuthenticatedAppRouteWithChildren =
+  AuthenticatedAppRoute._addFileChildren(AuthenticatedAppRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAppRoute: typeof AuthenticatedAppRouteWithChildren
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedWorkoutDayIdRoute: typeof AuthenticatedWorkoutDayIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAppRoute: AuthenticatedAppRouteWithChildren,
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedWorkoutDayIdRoute: AuthenticatedWorkoutDayIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AppRoute: AppRouteWithChildren,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   OnboardingRoute: OnboardingRoute,
+  PrivacyRoute: PrivacyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  TermsRoute: TermsRoute,
   ApiCoachRoute: ApiCoachRoute,
   ApiCoachMealPhotoRoute: ApiCoachMealPhotoRoute,
   ClaimPointsRoute: ClaimPointsRoute,
   InviteCodeRoute: InviteCodeRoute,
-  WorkoutDayIdRoute: WorkoutDayIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

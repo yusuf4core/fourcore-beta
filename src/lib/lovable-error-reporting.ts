@@ -1,3 +1,5 @@
+import { recordClientError } from "@/lib/fc/account.functions";
+
 type LovableErrorOptions = {
   mechanism?: "manual" | "onerror" | "unhandledrejection" | "react_error_boundary";
   handled?: boolean;
@@ -56,4 +58,5 @@ export function reportLovableError(error: unknown, context: Record<string, unkno
     ...(stack !== undefined && { stack }),
     filename: window.location.pathname,
   });
+  void recordClientError({ data: { message: message.slice(0, 2000), ...(stack ? { stack: stack.slice(0, 12000) } : {}), screen: window.location.pathname, metadata: context } }).catch(() => undefined);
 }

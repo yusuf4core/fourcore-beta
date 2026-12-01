@@ -141,7 +141,7 @@ describe("4Core game layer rules", () => {
     expect(rw?.detail.toLowerCase()).toContain("non-stim");
   });
 
-  test("weekly leagues promote top 7, award top 3 points, and never demote below Bronze", () => {
+  test("weekly leagues promote top 7, award no pre-launch points, and never demote below Bronze", () => {
     const jake = seedJakeGameState(NOW);
     const promo = resolveSundayLeague(jake, NOW);
     expect(promo.result.rank).toBe(6);
@@ -149,14 +149,14 @@ describe("4Core game layer rules", () => {
     expect(promo.result.toTier).toBe("Platinum");
     expect(promo.result.pointsWon).toBe(0);
 
-    // Rank 1 wins 30 points
+    // Rank 1 earns no points while products are unreleased
     const firstPlace = {
       ...jake,
       leagueMembers: jake.leagueMembers.map((m) => (m.isUser ? { ...m, weeklyXp: 9999 } : m)),
     };
     const topRes = resolveSundayLeague(firstPlace, NOW);
     expect(topRes.result.rank).toBe(1);
-    expect(topRes.result.pointsWon).toBe(30);
+    expect(topRes.result.pointsWon).toBe(0);
 
     // Bottom of Bronze stays in Bronze
     const bronzeBottom = {

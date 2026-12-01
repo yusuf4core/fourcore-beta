@@ -86,6 +86,7 @@ export type CrewMember = {
   initials: string;
   weeklyXp: number;
   activeToday: boolean;
+  streak?: number;
   isUser?: boolean;
 };
 

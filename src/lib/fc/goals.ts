@@ -11,6 +11,7 @@ export type UserProfile = {
   trainingDays: number;
   diet: DietType;
   goal: GoalType;
+  units: "metric" | "imperial";
 };
 
 export type DailyTargets = {
@@ -34,6 +35,7 @@ export const JAKE_PROFILE: UserProfile = {
   trainingDays: 4,
   diet: "omnivore",
   goal: "build",
+  units: "metric",
 };
 
 export const FRESH_PROFILE: UserProfile = {
@@ -44,6 +46,7 @@ export const FRESH_PROFILE: UserProfile = {
   trainingDays: 4,
   diet: "omnivore",
   goal: "build",
+  units: "metric",
 };
 
 export const GOALS: Array<{ id: GoalType; label: string; desc: string }> = [

@@ -3,7 +3,7 @@ import { ExerciseBrowser } from "@/components/fc/ExerciseLibrarySheet";
 import { PageHeader, body } from "@/components/fc/ui";
 import { pageHead } from "@/lib/fc/head";
 
-export const Route = createFileRoute("/_app/library")({
+export const Route = createFileRoute("/_authenticated/_app/library")({
   head: pageHead("Library", "Browse 150+ exercises by muscle, equipment and type with form cues and muscle maps."),
   component: LibraryScreen,
 });

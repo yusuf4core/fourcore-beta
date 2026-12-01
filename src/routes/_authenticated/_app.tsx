@@ -1,16 +1,16 @@
 import { createFileRoute, Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import "../designs/4core-styles.css";
+import "../../designs/4core-styles.css";
 import { FourSplash, Wordmark } from "@/components/fc/Brand";
 import { FoodSearchSheet } from "@/components/fc/FoodSearchSheet";
 import { CelebrationModal, XpToastBar } from "@/components/fc/GameOverlays";
-import { PlusIcon, PointsIcon } from "@/components/fc/icons";
+import { PlusIcon } from "@/components/fc/icons";
 import { Icon, TAB_ICONS, F } from "@/components/fc/ui";
 import { NotificationScheduler, PushBanner } from "@/components/fc/NotificationCenter";
 import { QuickActionSheet } from "@/components/fc/QuickActionSheet";
 import { useDemo, useHydrated } from "@/lib/fc/store";
 
-export const Route = createFileRoute("/_app")({ component: AppLayout });
+export const Route = createFileRoute("/_authenticated/_app")({ component: AppLayout });
 
 const SIDE_TABS = [
   { to: "/today", label: "Today", key: "today" },
@@ -35,7 +35,7 @@ const MOBILE_RIGHT = [
 function AppLayout() {
   const ok = useHydrated();
   const onboarded = useDemo((state) => state.onboarded);
-  const points = useDemo((state) => state.points);
+  const level = useDemo((state) => Math.max(1, Math.floor(state.game.xp / 500) + 1));
   const { pathname } = useLocation();
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickStreakMode, setQuickStreakMode] = useState(false);
@@ -103,8 +103,8 @@ function AppLayout() {
           ))}
         </nav>
         <div className="fc-side-points" style={{ marginTop: "auto", padding: "0 14px", flexDirection: "column", gap: 4 }}>
-          <span style={{ ...F.num, fontSize: 32, display: "inline-flex", alignItems: "center", gap: 8 }}><PointsIcon size={22} color="#9b5cff" />{points}</span>
-          <span style={{ ...F.label, color: "#d8d8d8" }}>Lifetime points</span>
+          <span style={{ ...F.num, fontSize: 32, display: "inline-flex", alignItems: "center", gap: 8 }}>L{level}</span>
+          <span style={{ ...F.label, color: "#d8d8d8" }}>Your level</span>
         </div>
       </aside>
       <main className="fc-main"><Outlet /></main>
