@@ -203,7 +203,10 @@ export async function handleCoachChat(request: Request): Promise<Response> {
         }
       }
       writer.write({ type: "text-end", id: "coach-reply" });
-      if (fullText.trim()) await supabase.from("coach_messages").insert({ id: crypto.randomUUID(), user_id: userId, conversation_id: conversationId, role: "assistant", content: fullText });
+      if (fullText.trim()) {
+        await supabase.from("coach_messages").insert({ id: crypto.randomUUID(), user_id: userId, conversation_id: conversationId, role: "assistant", content: fullText });
+        await supabase.from("coach_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("user_id", userId);
+      }
     },
     onError: (error) => {
       if (error instanceof GatewayError) console.error("Coach stream error", error.code, error.ids);

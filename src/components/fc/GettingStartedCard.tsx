@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
@@ -13,9 +13,10 @@ import {
 } from "./icons";
 import { F, Sheet, card } from "./ui";
 import { ComingSoonInfo } from "./ComingSoon";
-import { todayKey } from "@/lib/fc/data";
 import { buildGettingStartedItems, type GettingStartedItem, type GettingStartedItemId } from "@/lib/fc/onboarding";
 import { useDemo, userAge } from "@/lib/fc/store";
+import { loadRealSocial } from "@/lib/fc/social-cloud";
+import { useAuth } from "@/lib/fc/auth-store";
 
 function PrimerIcon({ id }: { id: GettingStartedItemId }) {
   const color = "var(--fc-accent-text)";
@@ -29,22 +30,27 @@ function PrimerIcon({ id }: { id: GettingStartedItemId }) {
 
 export function GettingStartedCard() {
   const s = useDemo();
+  const userId = useAuth((state) => state.user?.id);
   const nav = useNavigate();
   const [primer, setPrimer] = useState<GettingStartedItem | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    void loadRealSocial(userId).then((data) => useDemo.setState({ social: data.social })).catch(() => undefined);
+  }, [userId]);
 
   if (s.gettingStartedDismissed) return null;
 
   const age = userAge(s.dob);
-  const today = todayKey();
-  const waterToday = s.waterMl[today] ?? 0;
+  const hasLoggedWater = Object.values(s.waterMl).some((amount) => amount > 0);
   const items = buildGettingStartedItems({
     age,
-    waterMlToday: waterToday,
+    waterMlToday: hasLoggedWater ? 1 : 0,
     hasConnectedApp: s.apps.apple || s.apps.strava,
     remindersEnabled: s.notif.training,
     hasFriendsOrCrew: s.social.friends.length > 0 || s.social.crews.length > 0,
     profilePersonalised: s.profilePersonalised,
-    hasAskedCoach: s.coachMessages.some((m) => m.role === "user"),
+    hasAskedCoach: s.coachMessages.some((m) => m.role === "user") || s.coachHistory.length > 0,
   });
 
   const doneCount = items.filter((i) => i.done).length;

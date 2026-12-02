@@ -214,7 +214,6 @@ export function FoodSearchSheet({
             ["search", "Search"],
             ["quick", "Quick add"],
             ["saved", "Saved"],
-            ["4core", "4Core can"],
           ] as const
         ).map(([id, label]) => (
           <button key={id} aria-pressed={tab === id} onClick={() => { setTab(id); setPicked(null); }} style={pill(tab === id)}>

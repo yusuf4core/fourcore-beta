@@ -48,6 +48,11 @@ export async function flushCloudQueue(userId: string): Promise<boolean> {
   const snapshot = JSON.parse(queued) as Record<string, Json | undefined>;
   const { error } = await supabase.from("app_state").upsert({ user_id: userId, state: snapshot, updated_at: new Date().toISOString() });
   if (error) return false;
+  try {
+    await mirrorStructuredState(userId);
+  } catch {
+    return false;
+  }
   window.localStorage.removeItem(queueKey(userId));
   return true;
 }
@@ -64,12 +69,13 @@ export async function saveCloudSnapshot(userId: string): Promise<boolean> {
     return false;
   }
   try {
+    await mirrorStructuredState(userId);
     window.localStorage.removeItem(queueKey(userId));
+    return true;
   } catch {
-    // No queued copy to clear.
+    saveOfflineCopy(userId, snapshot);
+    return false;
   }
-  void mirrorStructuredState(userId).catch(() => undefined);
-  return true;
 }
 
 function dobToIso(dob: Data["dob"]): string | null {
@@ -167,14 +173,19 @@ export async function loadCloudAccount(user: User): Promise<{ onboardingComplete
   if (!profile) return { onboardingComplete: false, loaded: false };
   const { data: saved, error: stateError } = await supabase.from("app_state").select("state").eq("user_id", user.id).maybeSingle();
   if (stateError) return { onboardingComplete: profile.onboarding_complete, loaded: false, error: stateError.message };
-  const appearance = useDemo.getState().appearance;
-  const pendingOnboarding = useDemo.getState().pendingOnboarding;
+  const localState = useDemo.getState();
+  const appearance = localState.appearance;
+  const localPending = localState.pendingOnboarding;
   const snapshot = saved?.state && typeof saved.state === "object" && !Array.isArray(saved.state) ? saved.state as Partial<Data> : {};
+  const hasLocalProgress = Boolean(parseDob(localPending.dob) || localPending.goal || localPending.firstDrinkLogged || localPending.healthConsent);
+  const pendingOnboarding = hasLocalProgress ? localPending : (snapshot.pendingOnboarding ?? localPending);
+  const onboardStep = hasLocalProgress ? localState.onboardStep : (snapshot.onboardStep ?? localState.onboardStep);
   useDemo.setState({
     ...freshData(),
     ...snapshot,
     appearance,
     pendingOnboarding,
+    onboardStep,
     onboarded: profile.onboarding_complete,
     name: profile.display_name,
     email: user.email ?? "",

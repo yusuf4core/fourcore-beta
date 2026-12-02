@@ -40,40 +40,39 @@ export function AuthRuntime() {
     };
   }, [queryClient, router, setAuth]);
 
+  const userId = user?.id;
   useEffect(() => {
-    if (!hydrated || !user) return;
+    if (!hydrated || !user || !userId) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let unsubscribe: (() => void) | undefined;
+    const online = () => {
+      void flushCloudQueue(userId).then(() => saveCloudSnapshot(userId));
+    };
     useAuth.setState({ cloudReadyFor: null });
     resetCloudMirror();
 
     const boot = async () => {
-      await flushCloudQueue(user.id);
+      await flushCloudQueue(userId);
       await loadCloudAccount(user);
       if (!active) return;
-      useAuth.setState({ cloudReadyFor: user.id });
+      useAuth.setState({ cloudReadyFor: userId });
       unsubscribe = useDemo.subscribe(() => {
         if (timer) clearTimeout(timer);
         timer = setTimeout(() => {
-          if (active) void saveCloudSnapshot(user.id);
+          if (active) void saveCloudSnapshot(userId);
         }, 1400);
       });
-      const online = () => {
-        void flushCloudQueue(user.id).then(() => saveCloudSnapshot(user.id));
-      };
       window.addEventListener("online", online);
-      return () => window.removeEventListener("online", online);
     };
-    let removeOnline: (() => void) | undefined;
-    void boot().then((cleanup) => { removeOnline = cleanup; });
+    void boot();
     return () => {
       active = false;
       if (timer) clearTimeout(timer);
       unsubscribe?.();
-      removeOnline?.();
+      window.removeEventListener("online", online);
     };
-  }, [hydrated, user]);
+  }, [hydrated, userId]);
 
   return null;
 }

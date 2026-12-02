@@ -23,7 +23,6 @@ function Rewards() {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}><span style={{ ...F.label, color: "#d8bfff" }}>Points</span><ComingSoonInfo title="Points, rewards and offers" detail="Points are coming soon. When 4Core cans launch, scan the code under the tab to earn points and unlock rewards." /></div>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, opacity: 0.65 }}><PointsIcon size={30} color="#9b5cff" /><span style={{ ...F.num, fontSize: 56 }}>0</span><span style={{ ...F.bebas, padding: "6px 10px", border: "1px solid #555555", borderRadius: 999 }}>Coming soon</span></div>
           <p style={{ ...F.body, color: "#e8e8e8", margin: 0 }}>When 4Core cans launch, scan the code under the tab to earn points and unlock rewards.</p>
-          <button type="button" className="fc-btn-light" disabled style={{ alignSelf: "flex-start", opacity: 0.5 }}>Scan a can</button>
         </section>
         <section style={card}><span style={F.bebas}>Still working in the beta</span><h2 style={{ ...F.title, fontSize: 24, margin: 0 }}>Level {level.level} · {level.title}</h2><p style={{ ...F.body, margin: 0 }}>{xp} XP. Levels, streaks and badges still grow from your real activity.</p></section>
         <OffersList />

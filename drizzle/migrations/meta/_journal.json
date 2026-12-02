@@ -22,6 +22,20 @@
       "when": 1796168982890,
       "tag": "0002_tighten_social_privacy_and_weekly_xp",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796169813402,
+      "tag": "0003_fix_squad_invite_join",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796170075984,
+      "tag": "0004_allow_account_deletion_cascade",
+      "breakpoints": true
     }
   ]
 }

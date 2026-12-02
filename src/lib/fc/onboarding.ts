@@ -257,7 +257,7 @@ export function buildGettingStartedItems(args: {
     },
     {
       id: "connect-health",
-      label: "Connect Apple Health or Garmin",
+      label: "Health connections: coming soon",
       done: args.hasConnectedApp,
       why: "Sync sleep and workouts automatically so your Recovery and Performance cores stay up to date.",
       cta: "Connect now",

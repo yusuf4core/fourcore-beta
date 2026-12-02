@@ -60,6 +60,8 @@ function Onboarding() {
   const search = Route.useSearch();
   const s = useDemo();
   const user = useAuth((state) => state.user);
+  const authLoading = useAuth((state) => state.loading);
+  const cloudReadyFor = useAuth((state) => state.cloudReadyFor);
   const nav = useNavigate();
   const [err, setErr] = useState("");
   const [signInOpen, setSignInOpen] = useState(false);
@@ -117,7 +119,7 @@ function Onboarding() {
     void saveProgress();
   }, [user?.id, hydrated]);
 
-  if (!hydrated) return <FourSplash />;
+  if (!hydrated || authLoading || (user && cloudReadyFor !== user.id)) return <FourSplash />;
   if (s.onboarded) return <Navigate to="/today" replace />;
 
   const validateDobAndNext = () => {
@@ -208,7 +210,7 @@ function Onboarding() {
           ) : step === 5 ? (
             <FirstLogStep pending={pending} waterMl={todayWater} waterTargetMl={starterWaterTarget} onLogWater={() => s.recordOnboardingFirstDrink()} onContinue={() => go(6)} onScanCan={() => undefined} />
           ) : (
-            <SaveProgressStep pending={pending} age={pendingAge} saving={saving} error={err} onToggleHealth={(v) => s.updatePendingOnboarding({ healthConsent: v })} onToggleMarketing={(v) => s.updatePendingOnboarding({ marketingConsent: v })} onCommit={(_provider, firstName) => void saveProgress(firstName)} onEmailConfirmation={() => setConfirmationSent(true)} onOpenPrivacy={() => setPrivacyOpen(true)} />
+            <SaveProgressStep pending={pending} age={pendingAge} saving={saving} signedIn={Boolean(user)} error={err} onToggleHealth={(v) => s.updatePendingOnboarding({ healthConsent: v })} onToggleMarketing={(v) => s.updatePendingOnboarding({ marketingConsent: v })} onCommit={(_provider, firstName) => void saveProgress(firstName)} onEmailConfirmation={() => setConfirmationSent(true)} onOpenPrivacy={() => setPrivacyOpen(true)} />
           )}
         </div>
       </div>

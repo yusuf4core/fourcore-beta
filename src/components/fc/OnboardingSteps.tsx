@@ -192,6 +192,7 @@ export function SaveProgressStep({
   pending,
   age,
   saving,
+  signedIn,
   error,
   onToggleHealth,
   onToggleMarketing,
@@ -202,6 +203,7 @@ export function SaveProgressStep({
   pending: PendingOnboarding;
   age: number;
   saving: boolean;
+  signedIn: boolean;
   error: string;
   onToggleHealth: (v: boolean) => void;
   onToggleMarketing: (v: boolean) => void;
@@ -235,6 +237,12 @@ export function SaveProgressStep({
         {error && <p role="alert" style={{ ...F.sub, color: "var(--fc-danger)", margin: 0 }}>{error}</p>}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {signedIn ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <label style={{ display: "flex", flexDirection: "column", gap: 6 }}><span style={{ fontSize: 14, fontWeight: 600, color: "var(--fc-text-muted)" }}>First name</span><input type="text" placeholder="Your first name" autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} style={{ height: 48, padding: "0 14px", borderRadius: 10, border: "1px solid var(--fc-border-strong)", background: "var(--fc-input-bg)", color: "var(--fc-text)", fontSize: 16, fontWeight: 500 }} /></label>
+            <button type="button" className="fc-btn" disabled={disabled} onClick={() => onCommit("email", firstName)}>{saving ? "Saving…" : "Save my progress"}</button>
+          </div>
+        ) : <>
         <GoogleButton disabled={disabled} />
         <AppleComingSoonButton />
         {!emailMode ? (
@@ -248,6 +256,7 @@ export function SaveProgressStep({
             <EmailAuthForm mode="sign-up" disabled={disabled} firstName={firstName} onSignedIn={() => onCommit("email", firstName)} onSignedUp={onEmailConfirmation} />
           </div>
         )}
+        </>}
         {saving && <p style={{ ...F.sub, margin: 0, textAlign: "center" }}>Saving your plan and first log…</p>}
         <button type="button" onClick={onOpenPrivacy} style={{ background: "transparent", border: 0, color: "var(--fc-text-muted)", fontSize: 14, fontWeight: 600, minHeight: 44 }}>Privacy and terms</button>
       </div>

@@ -13,7 +13,10 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       await supabaseAdmin.storage.from("feedback-screenshots").remove(files.map((file) => `${userId}/${file.name}`));
     }
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
-    if (error) throw new Error("Your account could not be deleted. Please try again.");
+    if (error) {
+      console.error("Account deletion failed", error.code, error.message);
+      throw new Error("Your account could not be deleted. Please try again.");
+    }
     return { ok: true };
   });
 

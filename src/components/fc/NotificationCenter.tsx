@@ -11,7 +11,7 @@ import {
   type NotifType,
 } from "@/lib/fc/notifications";
 import { getWeekSchedule, programmeById } from "@/lib/fc/programmes";
-import { initialData, useDemo, useTodayTotals, userAge } from "@/lib/fc/store";
+import { useDemo, useTodayTotals, userAge } from "@/lib/fc/store";
 import { sessionDisplayName } from "@/lib/fc/simple";
 import { dateKeyFrom, rankedLeague, xpEarnedOnDate } from "@/lib/fc/game";
 
@@ -290,16 +290,8 @@ export function NotificationScheduler() {
   const s = useDemo();
   const nav = useNavigate();
   const buildState = useNotifBuildState();
-  const [demoQuery, setDemoQuery] = useState(false);
-  const [demoOpen, setDemoOpen] = useState(false);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("demo") === "1") setDemoQuery(true);
-  }, []);
-
-  // Lightweight client scheduler: checks due time-based reminders while app is open
+  // In-app reminders are checked while the app is open. No lock-screen push is sent.
   useEffect(() => {
     const checkDue = () => {
       const now = new Date();
@@ -350,6 +342,7 @@ export function NotificationScheduler() {
         if (res.delivered) s.markScheduledFired("weekly-checkin", todayStr);
       }
     };
+    checkDue();
     const id = window.setInterval(checkDue, 60_000);
     return () => window.clearInterval(id);
   }, [buildState, s]);

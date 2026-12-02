@@ -39,7 +39,7 @@ function InviteRedirect() {
         await navigate({ to: "/squad" });
         return;
       }
-      setMessage(friendData?.[0]?.message ?? squadData?.[0]?.squad_name ?? "This invite is invalid or no longer available.");
+      setMessage(squadData?.[0]?.squad_name ?? friendData?.[0]?.message ?? "This invite is invalid or no longer available.");
     };
     void accept();
   }, [authLoading, user, code, navigate]);
