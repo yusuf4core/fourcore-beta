@@ -1,5 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { CardioStartCard, PaceChart } from "@/components/fc/CardioCards";
+import { NiceWorkScreen } from "@/components/fc/share/NiceWorkScreen";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/fc/auth-store";
+import { formatDistance, paceOrSpeedLabel } from "@/lib/fc/cardio";
+import type { WorkoutEntry } from "@/lib/fc/programmes";
 import { toast } from "sonner";
 import { FirstRunTip, InfoButton } from "@/components/fc/Help";
 import { MoreHorizontalIcon, PrIcon, StrengthIcon } from "@/components/fc/icons";
@@ -36,6 +42,24 @@ function Train() {
   const [progOpen, setProgOpen] = useState(false);
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
   const [liftId, setLiftId] = useState("back-squat");
+  const [shareEntry, setShareEntry] = useState<WorkoutEntry | null>(null);
+  const [shares, setShares] = useState<Record<string, string>>({});
+  const userId = useAuth((st) => st.user?.id ?? null);
+  useEffect(() => {
+    if (!userId || segment !== "history") return;
+    void supabase.from("workout_shares").select("id,workout_ref").eq("user_id", userId).then(({ data }) => {
+      setShares(Object.fromEntries((data ?? []).map((r) => [r.workout_ref, r.id])));
+    });
+  }, [userId, segment, shareEntry]);
+  const deleteShare = async (workoutRef: string) => {
+    const id = shares[workoutRef];
+    if (!id || !userId) return;
+    const { error } = await supabase.from("workout_shares").delete().eq("id", id);
+    if (error) { toast.error("Could not delete that link."); return; }
+    await supabase.storage.from("share-cards").remove([`${userId}/${id}.png`]);
+    setShares((cur) => { const next = { ...cur }; delete next[workoutRef]; return next; });
+    toast.success("Share link deleted. Anyone with it now sees nothing.");
+  };
   const prog = programmeById(s.programmeId);
   const simple = !s.advancedStats;
   const schedule = getWeekSchedule(prog, s.workoutLog, s.programmeWeek);
@@ -81,6 +105,10 @@ function Train() {
   }).filter((item) => item.best1rm > 0);
   const selectedLift = MAIN_LIFTS.find((l) => l.id === liftId) ?? MAIN_LIFTS[0]!;
   const liftStalled = liftTrend.length >= 2 && liftTrend[liftTrend.length - 1]!.val <= liftTrend[liftTrend.length - 2]!.val;
+
+  if (shareEntry) {
+    return <div style={{ position: "fixed", inset: 0, zIndex: 70, overflowY: "auto" }}><NiceWorkScreen entry={shareEntry} fromHistory doneLabel="Back to history" onDone={() => setShareEntry(null)} /></div>;
+  }
 
   return (
     <div className="fc-page" style={{ background: "var(--fc-bg)" }}>
@@ -179,6 +207,12 @@ function Train() {
             </div>
           )}
 
+          {segment === "plan" && (
+            <div className="fc-card-grid" style={{ ...grid, marginTop: 16 }}>
+              <CardioStartCard />
+            </div>
+          )}
+
           {segment === "history" && (
             <div className="fc-card-grid" style={grid}>
               <section style={{ ...card, gridColumn: "1 / -1", padding: 16, gap: 8 }}>
@@ -190,8 +224,14 @@ function Train() {
                       <div style={F.sub}>{workout.date} · Week {workout.week} · {workout.durationMin} min</div>
                     </div>
                     <div style={{ textAlign: "right" }}>
-                      {!simple && <div style={{ ...F.num, fontSize: 20 }}>{fmtInt(workout.volumeKg)} kg</div>}
+                      {workout.cardio ? (
+                        <div style={{ ...F.num, fontSize: 18 }}>{formatDistance(workout.cardio.distanceKm, s.profile.units)}{workout.cardio.distanceKm ? ` · ${paceOrSpeedLabel(workout.cardio.kind, workout.cardio.durationSec, workout.cardio.distanceKm, s.profile.units)}` : ""}</div>
+                      ) : (!simple && <div style={{ ...F.num, fontSize: 20 }}>{fmtInt(workout.volumeKg)} kg</div>)}
                       <div style={F.sub}>{workout.prs.length > 0 ? `${workout.prs.length} new PRs` : "Session logged"}</div>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, width: "100%" }}>
+                      <button type="button" className="fc-btn-secondary" style={{ minHeight: 44, height: 44, fontSize: 14, padding: "0 14px" }} onClick={() => setShareEntry(workout)}>Share</button>
+                      {shares[workout.id] && <button type="button" className="fc-btn-secondary" style={{ minHeight: 44, height: 44, fontSize: 14, padding: "0 14px" }} onClick={() => void deleteShare(workout.id)}>Delete link</button>}
                     </div>
                   </div>
                 ))}
@@ -205,6 +245,7 @@ function Train() {
 
           {segment === "progress" && (
             <div className="fc-card-grid" style={grid}>
+              <PaceChart />
               <section style={card}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>

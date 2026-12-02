@@ -14,3 +14,5 @@
 - Keep all XP, level, streak, quest, badge and league rules pure and event-driven in `src/lib/fc/game.ts`; store actions dispatch events into it so game rules can move server-side without changing UI components.
 - Keep all social rules (privacy/block feed filtering, 16+ age gate, challenges, crew streak half-threshold, 1/day game-social push cap and hourly reaction batching) pure in `src/lib/fc/social.ts` alongside `game.ts`.
 - Treat the Zustand store as a client cache for Lovable Cloud data; authenticated server functions own private reads, writes and privileged actions so every device sees the same rows and RLS remains the security boundary.
+- Keep cardio timing, pace, GPS and interval rules pure in `src/lib/fc/cardio.ts`, share-card rules in `src/lib/fc/share.ts` and message safety rules in `src/lib/fc/moderation.ts`; they are tested without the UI.
+- Chat messages are inserted only by the `sendChatMessage` server function after moderation; clients have no insert grant on messages.

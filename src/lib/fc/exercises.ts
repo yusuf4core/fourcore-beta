@@ -19,6 +19,7 @@ export type MuscleZone =
   | "calves";
 export type EquipmentType = "barbell" | "dumbbell" | "kettlebell" | "machine" | "cable" | "bodyweight" | "band";
 export type ExerciseType = "strength" | "cardio" | "mobility";
+export type TrackingType = "strength" | "bodyweight" | "time" | "cardio" | "intervals";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
 export type PoseKey =
   | "bench"
@@ -58,6 +59,7 @@ export type Exercise = {
   difficulty: Difficulty;
   isLower: boolean;
   pose: PoseKey;
+  trackingType: TrackingType;
   cues: string[];
   mistakes: string[];
 };
@@ -325,6 +327,12 @@ const ROWS: Row[] = [
   ["box-jump", "Box Jump", "squat", "full_body", ["quads", "glutes", "calves"], ["hamstrings"], "bodyweight", "cardio", "intermediate", "jump"],
   ["burpee", "Burpee", "cardio", "full_body", ["chest", "quads", "abs"], ["front_delts", "triceps"], "bodyweight", "cardio", "intermediate", "jump"],
   ["sled-push", "Sled Push", "carry", "full_body", ["quads", "glutes", "calves"], ["abs"], "machine", "cardio", "intermediate", "carry"],
+  ["outdoor-run", "Outdoor Run", "cardio", "full_body", ["quads", "calves", "hamstrings"], ["glutes"], "bodyweight", "cardio", "beginner", "run"],
+  ["outdoor-walk", "Walk", "cardio", "legs", ["calves", "quads"], ["glutes"], "bodyweight", "cardio", "beginner", "run"],
+  ["outdoor-cycle", "Outdoor Cycle", "cardio", "legs", ["quads", "glutes"], ["calves", "hamstrings"], "machine", "cardio", "beginner", "bike"],
+  ["swim", "Swim", "cardio", "full_body", ["lats", "front_delts", "upper_back"], ["abs", "triceps"], "bodyweight", "cardio", "beginner", "row_erg"],
+  ["hiit-circuit", "HIIT Circuit", "cardio", "full_body", ["quads", "glutes", "abs"], ["chest", "calves"], "bodyweight", "cardio", "intermediate", "jump"],
+  ["sports-session", "Sports Session", "cardio", "full_body", ["quads", "calves", "glutes"], ["abs", "hamstrings"], "bodyweight", "cardio", "beginner", "run"],
   ["kb-clean-press", "Kettlebell Clean & Press", "push", "full_body", ["front_delts", "glutes"], ["hamstrings", "triceps", "abs"], "kettlebell", "strength", "advanced", "press"],
   ["thruster-db", "Dumbbell Thruster", "squat", "full_body", ["quads", "front_delts", "glutes"], ["triceps", "abs"], "dumbbell", "strength", "intermediate", "squat"],
 
@@ -341,6 +349,36 @@ const ROWS: Row[] = [
   ["childs-pose-lat", "Child's Pose Lat Stretch", "mobility", "back", ["lats", "upper_back"], ["lower_back"], "bodyweight", "mobility", "beginner", "stretch"],
 ];
 
+const INTERVAL_IDS = new Set(["run-thresh", "hill-sprints", "assault-bike-intervals", "ski-erg", "hiit-circuit"]);
+const TIME_IDS = new Set(["skipping-rope", "sled-push", "sports-session", "front-plank", "side-plank", "hollow-body-hold", "farmers-carry", "suitcase-carry", "overhead-carry"]);
+const REP_CARDIO_IDS = new Set(["box-jump", "burpee"]);
+
+/** How a set is logged: reps x kg, reps only, a timed hold, time + distance, or work/rest intervals. */
+export function trackingTypeFor(id: string, type: ExerciseType, equipment: EquipmentType): TrackingType {
+  if (INTERVAL_IDS.has(id)) return "intervals";
+  if (TIME_IDS.has(id) || type === "mobility") return "time";
+  if (REP_CARDIO_IDS.has(id)) return "bodyweight";
+  if (type === "cardio") return "cardio";
+  if (equipment === "bodyweight") return "bodyweight";
+  return "strength";
+}
+
+export type CardioKind = "run" | "walk" | "cycle" | "row" | "swim" | "intervals" | "hiit" | "skipping" | "sports";
+
+/** The cardio tracker activity an exercise opens in, or null for gym work. */
+export function cardioKindFor(ex: Pick<Exercise, "id" | "pose" | "trackingType">): CardioKind | null {
+  if (ex.trackingType !== "cardio" && ex.trackingType !== "intervals" && ex.id !== "skipping-rope" && ex.id !== "sports-session") return null;
+  if (ex.id === "outdoor-walk") return "walk";
+  if (ex.id === "swim") return "swim";
+  if (ex.id === "skipping-rope") return "skipping";
+  if (ex.id === "sports-session") return "sports";
+  if (ex.id === "hiit-circuit") return "hiit";
+  if (ex.trackingType === "intervals") return "intervals";
+  if (ex.pose === "bike") return "cycle";
+  if (ex.pose === "row_erg") return "row";
+  return "run";
+}
+
 export const EXERCISES: Exercise[] = ROWS.map(
   ([id, name, movementPattern, muscleGroup, primaryMuscles, secondaryMuscles, equipment, type, difficulty, pose, cues, mistakes]) => ({
     id,
@@ -354,6 +392,7 @@ export const EXERCISES: Exercise[] = ROWS.map(
     difficulty,
     isLower: muscleGroup === "legs" || muscleGroup === "glutes" || movementPattern === "squat" || movementPattern === "hinge" || movementPattern === "lunge",
     pose,
+    trackingType: trackingTypeFor(id, type, equipment),
     cues: cues ?? DEFAULT_CUES[movementPattern],
     mistakes: mistakes ?? DEFAULT_MISTAKES[movementPattern],
   }),

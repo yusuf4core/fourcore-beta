@@ -35,6 +35,9 @@ export type LoggedSet = {
   reps: number;
   rpe: number;
   done: boolean;
+  /** Timed holds and cardio sets log time instead of reps x kg. */
+  durationSec?: number;
+  distanceKm?: number;
 };
 
 export type LoggedExercise = {
@@ -55,6 +58,7 @@ export type WorkoutEntry = {
   volumeKg: number;
   prs: string[];
   exercises: LoggedExercise[];
+  cardio?: import("./cardio").CardioData;
 };
 
 export type ReadinessMetrics = {

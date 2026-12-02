@@ -36,6 +36,20 @@
       "when": 1796170075984,
       "tag": "0004_allow_account_deletion_cascade",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796171040058,
+      "tag": "0005_beta_round_two_cardio_sharing_messaging",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796171057685,
+      "tag": "0006_share_cards_storage_policies",
+      "breakpoints": true
     }
   ]
 }

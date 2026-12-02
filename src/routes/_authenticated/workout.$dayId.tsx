@@ -5,15 +5,16 @@ import "../../designs/4core-styles.css";
 import { FourSplash } from "@/components/fc/Brand";
 import { ExerciseHowToSheet, ExerciseInstructionalGraphic } from "@/components/fc/ExerciseFigure";
 import { ExerciseBrowser, SwapExerciseSheet } from "@/components/fc/ExerciseLibrarySheet";
-import { ConfettiBurst, CountUpNumber } from "@/components/fc/Feedback";
-import { HexRing } from "@/components/fc/HexCores";
+import { ConfettiBurst } from "@/components/fc/Feedback";
 import { BackIcon, CheckIcon, MoreHorizontalIcon, TimerIcon } from "@/components/fc/icons";
 import { F, Sheet, card } from "@/components/fc/ui";
 import { todayKey } from "@/lib/fc/data";
-import { exerciseById, findExerciseByName, type Exercise } from "@/lib/fc/exercises";
+import { cardioKindFor, exerciseById, findExerciseByName, type Exercise, type TrackingType } from "@/lib/fc/exercises";
+import { formatDuration, parseCardioTarget } from "@/lib/fc/cardio";
+import { NiceWorkScreen } from "@/components/fc/share/NiceWorkScreen";
 import { pageHead } from "@/lib/fc/head";
 import { dayById, est1RM, type LoggedSet } from "@/lib/fc/programmes";
-import { fmtInt, sessionDisplayName } from "@/lib/fc/simple";
+import { sessionDisplayName } from "@/lib/fc/simple";
 import { useDemo, useHydrated } from "@/lib/fc/store";
 import {
   addRestTime,
@@ -40,6 +41,64 @@ export const Route = createFileRoute("/_authenticated/workout/$dayId")({
 
 function resolveExerciseMeta(exerciseId: string, name: string): Exercise | undefined {
   return exerciseById(exerciseId) ?? findExerciseByName(name);
+}
+
+function trackingOf(meta: Exercise | undefined): TrackingType {
+  return meta?.trackingType ?? "strength";
+}
+
+function setLabel(st: LoggedSet, tracking: TrackingType): string {
+  if (tracking === "strength") return `${st.reps} reps · ${st.weightKg} kg`;
+  if (tracking === "bodyweight") return `${st.reps} reps`;
+  const time = formatDuration(st.durationSec ?? 0);
+  return tracking === "cardio" && st.distanceKm ? `${time} · ${st.distanceKm.toFixed(1)} km` : time;
+}
+
+function defaultDurationSec(repsText: string, tracking: TrackingType): number {
+  const t = parseCardioTarget(repsText);
+  if (t.durationMin) return t.durationMin * 60;
+  const sec = repsText.match(/(\d+)\s*s\b/);
+  if (sec) return Number(sec[1]);
+  return tracking === "time" ? 45 : 600;
+}
+
+function Stepper({ label, onMinus, onPlus, minusLabel, plusLabel }: { label: string; onMinus: () => void; onPlus: () => void; minusLabel: string; plusLabel: string }) {
+  const b = { width: 48, height: 48, border: 0, borderRadius: 10, background: "var(--fc-surface-2)", color: "var(--fc-text)", fontSize: 22, fontWeight: 700 } as const;
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--fc-surface)", borderRadius: 12, padding: 4 }}>
+      <button type="button" aria-label={minusLabel} className="fc-press" onClick={onMinus} style={b}>−</button>
+      <span style={{ ...F.data, fontWeight: 700 }}>{label}</span>
+      <button type="button" aria-label={plusLabel} className="fc-press" onClick={onPlus} style={b}>+</button>
+    </div>
+  );
+}
+
+/** Bodyweight, timed and cardio sets: never reps x kg. */
+function SetEditor({ tracking, set, onChange, onOpenTracker }: { tracking: TrackingType; set: LoggedSet; onChange: (patch: Partial<LoggedSet>) => void; onOpenTracker?: (() => void) | undefined }) {
+  const hero = { ...F.hero, fontSize: "clamp(32px, 8.5vw, 42px)" } as const;
+  if (tracking === "bodyweight") {
+    return (
+      <>
+        <div style={{ textAlign: "center" }}><span style={{ ...hero, color: "var(--fc-text)" }}>{set.reps} reps</span></div>
+        <Stepper label="Reps" minusLabel="Decrease reps" plusLabel="Increase reps" onMinus={() => onChange({ reps: Math.max(1, set.reps - 1) })} onPlus={() => onChange({ reps: set.reps + 1 })} />
+      </>
+    );
+  }
+  const dur = set.durationSec ?? (tracking === "time" ? 45 : 600);
+  const step = tracking === "time" ? 15 : 60;
+  return (
+    <>
+      <div style={{ textAlign: "center" }}>
+        <span style={{ ...hero, color: "var(--fc-text)" }}>{formatDuration(dur)}</span>
+        {tracking === "cardio" && <><span style={{ ...hero, color: "var(--fc-text-muted)", margin: "0 10px" }}>·</span><span style={{ ...hero, color: "var(--fc-accent-text)" }}>{(set.distanceKm ?? 0).toFixed(1)} km</span></>}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: tracking === "cardio" ? "1fr 1fr" : "1fr", gap: 10 }}>
+        <Stepper label={tracking === "time" ? "Time" : "Minutes"} minusLabel={`Decrease time by ${step} seconds`} plusLabel={`Increase time by ${step} seconds`} onMinus={() => onChange({ durationSec: Math.max(step, dur - step) })} onPlus={() => onChange({ durationSec: dur + step })} />
+        {tracking === "cardio" && <Stepper label="km" minusLabel="Decrease distance" plusLabel="Increase distance" onMinus={() => onChange({ distanceKm: Math.max(0, Math.round(((set.distanceKm ?? 0) - 0.1) * 10) / 10) })} onPlus={() => onChange({ distanceKm: Math.round(((set.distanceKm ?? 0) + 0.1) * 10) / 10 })} />}
+      </div>
+      {onOpenTracker && <button type="button" className="fc-btn-secondary" onClick={onOpenTracker}>Open cardio tracker</button>}
+    </>
+  );
 }
 
 function formatClock(sec: number): string {
@@ -91,12 +150,26 @@ function WorkoutLogger() {
         isLower: effectiveLower,
         restSec: exercise.restSec,
         hasHistory,
-        sets: Array.from({ length: exercise.sets }, (_, index) => ({
-          weightKg: last?.[index]?.weightKg ?? defaultWeight,
-          reps: last?.[index]?.reps ?? defaultReps,
-          rpe: exercise.targetRpe,
-          done: false,
-        })),
+        sets: Array.from({ length: exercise.sets }, (_, index) => {
+          const tracking = trackingOf(meta);
+          if (tracking === "time" || tracking === "cardio" || tracking === "intervals") {
+            const target = parseCardioTarget(exercise.reps);
+            return {
+              weightKg: 0,
+              reps: 0,
+              rpe: exercise.targetRpe,
+              done: false,
+              durationSec: last?.[index]?.durationSec ?? defaultDurationSec(exercise.reps, tracking),
+              ...(tracking === "cardio" ? { distanceKm: last?.[index]?.distanceKm ?? target.distanceKm ?? 0 } : {}),
+            };
+          }
+          return {
+            weightKg: tracking === "bodyweight" ? 0 : (last?.[index]?.weightKg ?? defaultWeight),
+            reps: last?.[index]?.reps ?? defaultReps,
+            rpe: exercise.targetRpe,
+            done: false,
+          };
+        }),
       };
     });
   });
@@ -114,6 +187,7 @@ function WorkoutLogger() {
     setsDone: number;
     xpEarned: number;
     perfBefore: number;
+    entryId: string;
   } | null>(null);
   const [howTo, setHowTo] = useState<Exercise | null>(null);
   const [swapIdx, setSwapIdx] = useState<number | null>(null);
@@ -121,6 +195,18 @@ function WorkoutLogger() {
   const [addOpen, setAddOpen] = useState(false);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const startedAtRef = useRef<number>(existingDraft?.startedAt ?? Date.now());
+
+  const cardioOnly = Boolean(match && match.day.exercises.length > 0 && match.day.exercises.every((e) => {
+    const meta = resolveExerciseMeta(e.id, e.name);
+    return meta && (meta.trackingType === "cardio" || meta.trackingType === "intervals");
+  }));
+  useEffect(() => {
+    if (!match || !cardioOnly || existingDraft) return;
+    const first = match.day.exercises[0]!;
+    const meta = resolveExerciseMeta(first.id, first.name);
+    const kind = (meta && cardioKindFor(meta)) ?? "run";
+    void nav({ to: "/cardio", replace: true, search: { kind, target: `${match.day.title} ${first.name} ${first.reps}`, title: match.day.title, dayId: match.day.id } });
+  }, [cardioOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const simple = !s.advancedStats;
   const displayTitle = match ? sessionDisplayName(match.day.id, match.day.title, simple) : "Workout";
@@ -360,10 +446,12 @@ function WorkoutLogger() {
       exercises: used,
     });
     s.saveActiveWorkout(null);
-    const xpAfter = useDemo.getState().game.xp;
+    const after = useDemo.getState();
+    const entryId = after.workoutLog[after.workoutLog.length - 1]?.id ?? "";
+    const xpAfter = after.game.xp;
     const xpEarned = Math.max(0, xpAfter - xpBefore);
     triggerHaptic(prs.length > 0 ? [30, 50, 30, 50, 40] : [25, 40, 25]);
-    setFinished({ volumeKg, durationMin, prs, setsDone, xpEarned: xpEarned || 40, perfBefore: hadWorkoutToday ? 100 : 0 });
+    setFinished({ volumeKg, durationMin, prs, setsDone, xpEarned: xpEarned || 40, perfBefore: hadWorkoutToday ? 100 : 0, entryId });
   };
 
   const leaveMidWorkout = () => {
@@ -384,59 +472,15 @@ function WorkoutLogger() {
   };
 
   if (finished) {
-    return (
-      <div className="fourcore-design fc-page" style={{ background: "#0a0a0a", color: "#ffffff", minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <ConfettiBurst triggerKey="workout-finish" size={finished.prs.length > 0 ? "big" : "small"} />
-        <div style={{ maxWidth: 460, width: "100%", display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <HexRing core="performance" percent={100} size={64} strokeWidth={6} closed />
-            <div>
-              <div style={{ ...F.label, color: "#c9a6ff" }}>Performance core closed</div>
-              <div style={{ fontSize: 15, color: "#d8d8d8", marginTop: 2 }}>
-                Performance ring: {finished.perfBefore}% to 100%
-              </div>
-            </div>
-          </div>
-
-          <h1 style={{ ...F.title, fontSize: "clamp(34px, 9vw, 48px)", margin: 0 }}>{displayTitle} done.</h1>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
-            <div style={{ background: "#151515", borderRadius: 14, padding: 14 }}>
-              <span style={{ ...F.subDark, fontSize: 13 }}>Duration</span>
-              <div style={{ ...F.hero, fontSize: 28, marginTop: 4 }}>{finished.durationMin} min</div>
-            </div>
-            <div style={{ background: "#151515", borderRadius: 14, padding: 14 }}>
-              <span style={{ ...F.subDark, fontSize: 13 }}>Sets</span>
-              <div style={{ ...F.hero, fontSize: 28, marginTop: 4 }}>{finished.setsDone}</div>
-            </div>
-            <div style={{ background: "#151515", borderRadius: 14, padding: 14 }}>
-              <span style={{ ...F.subDark, fontSize: 13 }}>Volume</span>
-              <div style={{ ...F.hero, fontSize: 26, marginTop: 4 }}>{fmtInt(finished.volumeKg)} kg</div>
-            </div>
-            <div style={{ background: "#151515", borderRadius: 14, padding: 14 }}>
-              <span style={{ ...F.subDark, fontSize: 13 }}>XP earned</span>
-              <div style={{ ...F.hero, fontSize: 28, marginTop: 4, color: "#c9a6ff" }}>
-                +<CountUpNumber value={finished.xpEarned} /> XP
-              </div>
-            </div>
-          </div>
-
-          {finished.prs.length > 0 && (
-            <div style={{ background: "rgba(88,2,174,0.28)", borderRadius: 14, padding: 16 }}>
-              <div style={{ ...F.label, color: "#e5d4ff" }}>New personal best</div>
-              {finished.prs.map((pr) => (
-                <div key={pr} style={{ fontWeight: 700, fontSize: 16, marginTop: 6 }}>{pr}</div>
-              ))}
-            </div>
-          )}
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <button type="button" className="fc-btn" onClick={() => nav({ to: "/today" })}>Back to Your day</button>
-            <button type="button" className="fc-btn-light" onClick={() => nav({ to: "/train" })}>View Training</button>
-          </div>
-        </div>
-      </div>
-    );
+    const entry = s.workoutLog.find((w) => w.id === finished.entryId);
+    if (entry) {
+      return (
+        <>
+          <ConfettiBurst triggerKey="workout-finish" size={finished.prs.length > 0 ? "big" : "small"} />
+          <NiceWorkScreen entry={entry} xpEarned={finished.xpEarned} prs={finished.prs} onDone={() => void nav({ to: "/today" })} />
+        </>
+      );
+    }
   }
 
   const bottomSpace = (restRemaining > 0 ? 84 : 0) + (totalSetsDone > 0 ? 82 : 24);
@@ -505,6 +549,8 @@ function WorkoutLogger() {
             )}
 
             <div style={{ background: "var(--fc-surface-2)", borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+              {trackingOf(focusedMeta) === "strength" ? (
+              <>
               <div style={{ textAlign: "center" }}>
                 <span style={{ ...F.hero, fontSize: "clamp(32px, 8.5vw, 42px)", color: "var(--fc-text)" }}>
                   {focusedSet.reps} reps
@@ -565,6 +611,16 @@ function WorkoutLogger() {
                   </button>
                 </div>
               </div>
+
+              </>
+              ) : (
+                <SetEditor
+                  tracking={trackingOf(focusedMeta)}
+                  set={focusedSet}
+                  onChange={(patch) => updateSet(safeExIdx, safeSetIdx, patch)}
+                  onOpenTracker={focusedMeta && cardioKindFor(focusedMeta) ? () => void nav({ to: "/cardio", search: { kind: cardioKindFor(focusedMeta)!, title: focusedExercise.name } }) : undefined}
+                />
+              )}
 
               <div style={{ display: "flex", justifyContent: "center", paddingTop: 4 }}>
                 <button
@@ -696,7 +752,7 @@ function WorkoutLogger() {
                         >
                           <span style={{ ...F.data, fontWeight: 700, width: 44 }}>Set {setIdx + 1}</span>
                           <span style={{ ...F.data, fontSize: 14, fontWeight: 600 }}>
-                            {st.reps} reps · {st.weightKg} kg
+                            {setLabel(st, trackingOf(resolveExerciseMeta(ex.exerciseId, ex.name)))}
                           </span>
                           {st.done && <CheckIcon size={16} color="var(--fc-accent-text)" />}
                         </button>

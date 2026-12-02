@@ -1465,8 +1465,10 @@ export const useDemo = create<Data & Actions>()(
           const totalVol = nextWorkouts.reduce((acc, w) => acc + (w.volumeKg ?? 0), 0);
           if (totalVol >= 25000) badges.add("strength-volume");
           nextGame = { ...nextGame, badges: Array.from(badges) };
-          const streakRes = secureStreakDay(nextGame, { under16: isUnder16(s.dob) });
-          nextGame = streakRes.state;
+          // A past session added by hand still earns XP, but only today's activity secures today's streak.
+          if (entry.date === gDate || entry.date === todayKey()) {
+            nextGame = secureStreakDay(nextGame, { under16: isUnder16(s.dob) }).state;
+          }
           return {
             workoutLog: nextWorkouts,
             isTrainingDay: true,

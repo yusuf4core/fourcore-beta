@@ -17,10 +17,12 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/_app'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedCardioRouteImport } from './routes/_authenticated/cardio'
 import { Route as ApiCoachRouteImport } from './routes/api/coach'
 import { Route as ApiCoachMealPhotoRouteImport } from './routes/api/coach-meal-photo'
 import { Route as ClaimPointsRouteImport } from './routes/claim.$points'
 import { Route as InviteCodeRouteImport } from './routes/invite.$code'
+import { Route as WShareIdRouteImport } from './routes/w.$shareId'
 import { Route as AuthenticatedAppCoachRouteImport } from './routes/_authenticated/_app.coach'
 import { Route as AuthenticatedAppIntakeRouteImport } from './routes/_authenticated/_app.intake'
 import { Route as AuthenticatedAppLibraryRouteImport } from './routes/_authenticated/_app.library'
@@ -32,7 +34,9 @@ import { Route as AuthenticatedAppSquadRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppStreakRouteImport } from './routes/_authenticated/_app.streak'
 import { Route as AuthenticatedAppTodayRouteImport } from './routes/_authenticated/_app.today'
 import { Route as AuthenticatedAppTrainRouteImport } from './routes/_authenticated/_app.train'
+import { Route as AuthenticatedChatChatIdRouteImport } from './routes/_authenticated/chat.$chatId'
 import { Route as AuthenticatedWorkoutDayIdRouteImport } from './routes/_authenticated/workout.$dayId'
+import { Route as ApiPublicShareImageIdRouteImport } from './routes/api/public/share-image.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -72,6 +76,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCardioRoute = AuthenticatedCardioRouteImport.update({
+  id: '/cardio',
+  path: '/cardio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiCoachRoute = ApiCoachRouteImport.update({
   id: '/api/coach',
   path: '/api/coach',
@@ -90,6 +99,11 @@ const ClaimPointsRoute = ClaimPointsRouteImport.update({
 const InviteCodeRoute = InviteCodeRouteImport.update({
   id: '/invite/$code',
   path: '/invite/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WShareIdRoute = WShareIdRouteImport.update({
+  id: '/w/$shareId',
+  path: '/w/$shareId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppCoachRoute = AuthenticatedAppCoachRouteImport.update({
@@ -147,12 +161,22 @@ const AuthenticatedAppTrainRoute = AuthenticatedAppTrainRouteImport.update({
   path: '/train',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedChatChatIdRoute = AuthenticatedChatChatIdRouteImport.update({
+  id: '/chat/$chatId',
+  path: '/chat/$chatId',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWorkoutDayIdRoute =
   AuthenticatedWorkoutDayIdRouteImport.update({
     id: '/workout/$dayId',
     path: '/workout/$dayId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicShareImageIdRoute = ApiPublicShareImageIdRouteImport.update({
+  id: '/api/public/share-image/$id',
+  path: '/api/public/share-image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -161,10 +185,12 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/cardio': typeof AuthenticatedCardioRoute
   '/api/coach': typeof ApiCoachRoute
   '/api/coach-meal-photo': typeof ApiCoachMealPhotoRoute
   '/claim/$points': typeof ClaimPointsRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/w/$shareId': typeof WShareIdRoute
   '/coach': typeof AuthenticatedAppCoachRoute
   '/intake': typeof AuthenticatedAppIntakeRoute
   '/library': typeof AuthenticatedAppLibraryRoute
@@ -176,7 +202,9 @@ export interface FileRoutesByFullPath {
   '/streak': typeof AuthenticatedAppStreakRoute
   '/today': typeof AuthenticatedAppTodayRoute
   '/train': typeof AuthenticatedAppTrainRoute
+  '/chat/$chatId': typeof AuthenticatedChatChatIdRoute
   '/workout/$dayId': typeof AuthenticatedWorkoutDayIdRoute
+  '/api/public/share-image/$id': typeof ApiPublicShareImageIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -185,10 +213,12 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/cardio': typeof AuthenticatedCardioRoute
   '/api/coach': typeof ApiCoachRoute
   '/api/coach-meal-photo': typeof ApiCoachMealPhotoRoute
   '/claim/$points': typeof ClaimPointsRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/w/$shareId': typeof WShareIdRoute
   '/coach': typeof AuthenticatedAppCoachRoute
   '/intake': typeof AuthenticatedAppIntakeRoute
   '/library': typeof AuthenticatedAppLibraryRoute
@@ -200,7 +230,9 @@ export interface FileRoutesByTo {
   '/streak': typeof AuthenticatedAppStreakRoute
   '/today': typeof AuthenticatedAppTodayRoute
   '/train': typeof AuthenticatedAppTrainRoute
+  '/chat/$chatId': typeof AuthenticatedChatChatIdRoute
   '/workout/$dayId': typeof AuthenticatedWorkoutDayIdRoute
+  '/api/public/share-image/$id': typeof ApiPublicShareImageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -212,10 +244,12 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/_app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/cardio': typeof AuthenticatedCardioRoute
   '/api/coach': typeof ApiCoachRoute
   '/api/coach-meal-photo': typeof ApiCoachMealPhotoRoute
   '/claim/$points': typeof ClaimPointsRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/w/$shareId': typeof WShareIdRoute
   '/_authenticated/_app/coach': typeof AuthenticatedAppCoachRoute
   '/_authenticated/_app/intake': typeof AuthenticatedAppIntakeRoute
   '/_authenticated/_app/library': typeof AuthenticatedAppLibraryRoute
@@ -227,7 +261,9 @@ export interface FileRoutesById {
   '/_authenticated/_app/streak': typeof AuthenticatedAppStreakRoute
   '/_authenticated/_app/today': typeof AuthenticatedAppTodayRoute
   '/_authenticated/_app/train': typeof AuthenticatedAppTrainRoute
+  '/_authenticated/chat/$chatId': typeof AuthenticatedChatChatIdRoute
   '/_authenticated/workout/$dayId': typeof AuthenticatedWorkoutDayIdRoute
+  '/api/public/share-image/$id': typeof ApiPublicShareImageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -238,10 +274,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/admin'
+    | '/cardio'
     | '/api/coach'
     | '/api/coach-meal-photo'
     | '/claim/$points'
     | '/invite/$code'
+    | '/w/$shareId'
     | '/coach'
     | '/intake'
     | '/library'
@@ -253,7 +291,9 @@ export interface FileRouteTypes {
     | '/streak'
     | '/today'
     | '/train'
+    | '/chat/$chatId'
     | '/workout/$dayId'
+    | '/api/public/share-image/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -262,10 +302,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/admin'
+    | '/cardio'
     | '/api/coach'
     | '/api/coach-meal-photo'
     | '/claim/$points'
     | '/invite/$code'
+    | '/w/$shareId'
     | '/coach'
     | '/intake'
     | '/library'
@@ -277,7 +319,9 @@ export interface FileRouteTypes {
     | '/streak'
     | '/today'
     | '/train'
+    | '/chat/$chatId'
     | '/workout/$dayId'
+    | '/api/public/share-image/$id'
   id:
     | '__root__'
     | '/'
@@ -288,10 +332,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/_app'
     | '/_authenticated/admin'
+    | '/_authenticated/cardio'
     | '/api/coach'
     | '/api/coach-meal-photo'
     | '/claim/$points'
     | '/invite/$code'
+    | '/w/$shareId'
     | '/_authenticated/_app/coach'
     | '/_authenticated/_app/intake'
     | '/_authenticated/_app/library'
@@ -303,7 +349,9 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/streak'
     | '/_authenticated/_app/today'
     | '/_authenticated/_app/train'
+    | '/_authenticated/chat/$chatId'
     | '/_authenticated/workout/$dayId'
+    | '/api/public/share-image/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -317,6 +365,8 @@ export interface RootRouteChildren {
   ApiCoachMealPhotoRoute: typeof ApiCoachMealPhotoRoute
   ClaimPointsRoute: typeof ClaimPointsRoute
   InviteCodeRoute: typeof InviteCodeRoute
+  WShareIdRoute: typeof WShareIdRoute
+  ApiPublicShareImageIdRoute: typeof ApiPublicShareImageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -377,6 +427,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/cardio': {
+      id: '/_authenticated/cardio'
+      path: '/cardio'
+      fullPath: '/cardio'
+      preLoaderRoute: typeof AuthenticatedCardioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/coach': {
       id: '/api/coach'
       path: '/api/coach'
@@ -403,6 +460,13 @@ declare module '@tanstack/react-router' {
       path: '/invite/$code'
       fullPath: '/invite/$code'
       preLoaderRoute: typeof InviteCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/w/$shareId': {
+      id: '/w/$shareId'
+      path: '/w/$shareId'
+      fullPath: '/w/$shareId'
+      preLoaderRoute: typeof WShareIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_app/coach': {
@@ -482,12 +546,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppTrainRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/chat/$chatId': {
+      id: '/_authenticated/chat/$chatId'
+      path: '/chat/$chatId'
+      fullPath: '/chat/$chatId'
+      preLoaderRoute: typeof AuthenticatedChatChatIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/workout/$dayId': {
       id: '/_authenticated/workout/$dayId'
       path: '/workout/$dayId'
       fullPath: '/workout/$dayId'
       preLoaderRoute: typeof AuthenticatedWorkoutDayIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/share-image/$id': {
+      id: '/api/public/share-image/$id'
+      path: '/api/public/share-image/$id'
+      fullPath: '/api/public/share-image/$id'
+      preLoaderRoute: typeof ApiPublicShareImageIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -526,12 +604,16 @@ const AuthenticatedAppRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRoute: typeof AuthenticatedAppRouteWithChildren
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedCardioRoute: typeof AuthenticatedCardioRoute
+  AuthenticatedChatChatIdRoute: typeof AuthenticatedChatChatIdRoute
   AuthenticatedWorkoutDayIdRoute: typeof AuthenticatedWorkoutDayIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRoute: AuthenticatedAppRouteWithChildren,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedCardioRoute: AuthenticatedCardioRoute,
+  AuthenticatedChatChatIdRoute: AuthenticatedChatChatIdRoute,
   AuthenticatedWorkoutDayIdRoute: AuthenticatedWorkoutDayIdRoute,
 }
 
@@ -549,6 +631,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCoachMealPhotoRoute: ApiCoachMealPhotoRoute,
   ClaimPointsRoute: ClaimPointsRoute,
   InviteCodeRoute: InviteCodeRoute,
+  WShareIdRoute: WShareIdRoute,
+  ApiPublicShareImageIdRoute: ApiPublicShareImageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
