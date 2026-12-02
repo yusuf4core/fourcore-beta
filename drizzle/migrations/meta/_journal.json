@@ -50,6 +50,20 @@
       "when": 1796171057685,
       "tag": "0006_share_cards_storage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796172608147,
+      "tag": "0007_secure_beta_chat_delivery_and_email_setting",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796172970411,
+      "tag": "0008_limit_quest_reference_reads_and_public_share_age",
+      "breakpoints": true
     }
   ]
 }

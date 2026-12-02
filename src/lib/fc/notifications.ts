@@ -3,6 +3,8 @@ import type { DailyTargets } from "./goals";
 import type { Nutrients } from "./foods";
 
 export type NotifType =
+  | "admin-alert"
+  | "issue-reply"
   | "morning-digest"
   | "fuel-window"
   | "protein-gap"
@@ -55,6 +57,7 @@ export type AppNotification = {
   createdAt: string;
   read: boolean;
   promotional?: boolean;
+  server?: boolean;
 };
 
 export const NOTIF_TYPE_LABELS: Array<{ type: NotifType; label: string; category: NotifCategory }> = [
@@ -177,6 +180,9 @@ export function buildNotification(type: NotifType, st: NotifBuildState): Omit<Ap
   const under16 = st.age < 16;
 
   switch (type) {
+    case "admin-alert":
+    case "issue-reply":
+      return { type, category: "coach", title: "4Core team", body: "You have an update from the 4Core team.", route: type === "admin-alert" ? "/admin" : "/profile" };
     case "morning-digest":
       return {
         type,

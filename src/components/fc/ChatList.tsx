@@ -38,7 +38,7 @@ export function ChatList({ friends }: { friends: SocialPerson[] }) {
           <Link key={c.chatId} to="/chat/$chatId" params={{ chatId: c.chatId }} className="fc-row-btn" style={{ textDecoration: "none", color: "inherit", borderTop: "1px solid var(--fc-border)" }}>
             <span style={{ minWidth: 0, flex: 1 }}>
               <strong style={{ display: "block", fontSize: 16 }}>{c.title}{c.kind === "squad" ? " · Squad" : ""}{c.muted ? " · Muted" : ""}</strong>
-              <span style={{ ...F.sub, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.lastBody ?? "Say hello"}</span>
+              <span data-private-text style={{ ...F.sub, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.lastBody ?? "Say hello"}</span>
             </span>
             {c.unread > 0 && <span aria-label={`${c.unread} unread`} style={{ minWidth: 24, height: 24, borderRadius: 999, background: "#5802ae", color: "#ffffff", fontSize: 13, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{c.unread}</span>}
           </Link>

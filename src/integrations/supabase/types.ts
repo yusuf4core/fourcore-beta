@@ -114,6 +114,22 @@ export type Database = {
           },
         ]
       }
+      beta_settings: {
+        Row: {
+          email_alerts_requested: boolean
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          email_alerts_requested?: boolean
+          id?: boolean
+        }
+        Update: {
+          email_alerts_requested?: boolean
+          id?: boolean
+        }
+        Relationships: []
+      }
       blocks: {
         Row: {
           blocked_id: string
@@ -1735,6 +1751,19 @@ export type Database = {
           id: string
           invite_code: string
           name: string
+        }[]
+      }
+      deliver_moderated_message: {
+        Args: {
+          _body: string
+          _chat_id: string
+          _kind: string
+          _masked: boolean
+          _sender: string
+        }
+        Returns: {
+          limited: boolean
+          message_id: string
         }[]
       }
       get_chat_people: {

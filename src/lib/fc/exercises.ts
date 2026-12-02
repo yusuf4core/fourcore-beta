@@ -356,14 +356,15 @@ const REP_CARDIO_IDS = new Set(["box-jump", "burpee"]);
 /** How a set is logged: reps x kg, reps only, a timed hold, time + distance, or work/rest intervals. */
 export function trackingTypeFor(id: string, type: ExerciseType, equipment: EquipmentType): TrackingType {
   if (INTERVAL_IDS.has(id)) return "intervals";
-  if (TIME_IDS.has(id) || type === "mobility") return "time";
-  if (REP_CARDIO_IDS.has(id)) return "bodyweight";
+  if (REP_CARDIO_IDS.has(id)) return "intervals";
   if (type === "cardio") return "cardio";
+  if (TIME_IDS.has(id) || type === "mobility") return "time";
+  if (id.startsWith("weighted-") || id === "lat-pulldown") return "strength";
   if (equipment === "bodyweight") return "bodyweight";
   return "strength";
 }
 
-export type CardioKind = "run" | "walk" | "cycle" | "row" | "swim" | "intervals" | "hiit" | "skipping" | "sports";
+export type CardioKind = "run" | "walk" | "cycle" | "row" | "swim" | "intervals" | "hiit" | "skipping" | "sports" | "other";
 
 /** The cardio tracker activity an exercise opens in, or null for gym work. */
 export function cardioKindFor(ex: Pick<Exercise, "id" | "pose" | "trackingType">): CardioKind | null {

@@ -40,6 +40,8 @@ function ChatScreen() {
   const [trainOpen, setTrainOpen] = useState(false);
   const [trainTime, setTrainTime] = useState(s.usualTrainingTime || "18:30");
   const [gate, setGate] = useState<{ ok: boolean; reason: string } | null>(null);
+  const messageIds = useRef<string[]>([]);
+  messageIds.current = messages.map((m) => m.id);
   const endRef = useRef<HTMLDivElement | null>(null);
   const pressTimer = useRef<number | undefined>(undefined);
 
@@ -73,14 +75,14 @@ function ChatScreen() {
       .channel(`chat-${chatId}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chatId}` }, bump)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `chat_id=eq.${chatId}` }, bump)
-      .subscribe();
+      .subscribe((status) => { if (status === "SUBSCRIBED") bump(); });
     // Read receipts and reactions refresh gently while the chat is open.
     const poll = window.setInterval(() => {
       void loadChats().then((l) => setSummary(l.find((c) => c.chatId === chatId) ?? null)).catch(() => undefined);
-      void loadReactions(messages.map((m) => m.id)).then(setReactions);
+      void loadReactions(messageIds.current).then(setReactions);
     }, 10000);
     return () => { if (t) window.clearTimeout(t); window.clearInterval(poll); void supabase.removeChannel(channel); };
-  }, [chatId, refresh, messages]);
+  }, [chatId, refresh]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages.length]);
 

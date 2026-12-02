@@ -8,6 +8,8 @@ import { PlusIcon } from "@/components/fc/icons";
 import { Icon, TAB_ICONS, F } from "@/components/fc/ui";
 import { NotificationScheduler, PushBanner } from "@/components/fc/NotificationCenter";
 import { QuickActionSheet } from "@/components/fc/QuickActionSheet";
+import { useAuth } from "@/lib/fc/auth-store";
+import { useUnreadChats } from "@/lib/fc/chat-cloud";
 import { useDemo, useHydrated } from "@/lib/fc/store";
 
 export const Route = createFileRoute("/_authenticated/_app")({ component: AppLayout });
@@ -34,6 +36,8 @@ const MOBILE_RIGHT = [
 
 function AppLayout() {
   const ok = useHydrated();
+  const userId = useAuth((s) => s.user?.id ?? null);
+  const unread = useUnreadChats(userId);
   const onboarded = useDemo((state) => state.onboarded);
   const level = useDemo((state) => Math.max(1, Math.floor(state.game.xp / 500) + 1));
   const { pathname } = useLocation();
@@ -98,7 +102,7 @@ function AppLayout() {
         <nav>
           {SIDE_TABS.map((tab) => (
             <Link key={tab.to} to={tab.to} className="fc-side-link" activeProps={{ className: "active" }}>
-              <Icon d={TAB_ICONS[tab.key]} /><span>{tab.label}</span><span className="fc-side-dot" aria-hidden="true" />
+              <Icon d={TAB_ICONS[tab.key]} /><span>{tab.label}</span>{tab.key === "squad" && unread > 0 && <span className="fc-unread-count" aria-label={`${unread} unread messages`}>{unread > 99 ? "99+" : unread}</span>}<span className="fc-side-dot" aria-hidden="true" />
             </Link>
           ))}
         </nav>
@@ -119,7 +123,7 @@ function AppLayout() {
         </button>
         {MOBILE_RIGHT.map((tab) => (
           <Link key={tab.to} to={tab.to} className="fc-tab" activeProps={{ className: "active" }}>
-            <span className="bar" /><span style={{ display: "flex", width: 24, height: 24, alignItems: "center", justifyContent: "center" }}><Icon d={TAB_ICONS[tab.key]} /></span><span>{tab.label}</span>
+            <span className="bar" /><span style={{ display: "flex", width: 24, height: 24, alignItems: "center", justifyContent: "center" }}><Icon d={TAB_ICONS[tab.key]} /></span><span>{tab.label}</span>{tab.key === "squad" && unread > 0 && <span className="fc-unread-count" aria-label={`${unread} unread messages`}>{unread > 99 ? "99+" : unread}</span>}
           </Link>
         ))}
       </nav>

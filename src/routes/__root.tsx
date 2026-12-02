@@ -13,6 +13,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { applyAppearance } from "@/lib/fc/theme";
 import { useDemo } from "@/lib/fc/store";
 import { AuthRuntime } from "@/components/fc/AuthRuntime";
+import { IssueReporter } from "@/components/fc/IssueReporter";
+import { TeamNotifications } from "@/components/fc/TeamNotifications";
+import { installConsoleCapture } from "@/lib/fc/console-errors";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -138,6 +141,7 @@ function ThemeSync() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => { installConsoleCapture(); }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -145,6 +149,8 @@ function RootComponent() {
       <ThemeSync />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <IssueReporter />
+      <TeamNotifications />
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

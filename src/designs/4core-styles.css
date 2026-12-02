@@ -65,4 +65,11 @@ html.fc-dark{
 .fc-inline-seg .fc-seg-bar{position:static;padding:0;background:transparent}
 .fc-report-fab{position:fixed;z-index:45;width:40px;height:40px;min-height:40px!important;border-radius:999px;border:1px solid var(--fc-border-strong);background:var(--fc-surface);color:var(--fc-text);display:flex;align-items:center;justify-content:center;opacity:.45;transition:opacity 160ms;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .fc-report-fab:hover,.fc-report-fab:focus-visible,.fc-report-fab.active{opacity:1}
+.fourcore-design .fc-report-fab{min-height:40px!important;padding:0}
+.fourcore-design.fc-issue-host{min-height:0;overflow:visible}
+body[data-issue-capture=true] [data-private-text],body[data-issue-capture=true] .fc-chat-bubble,body[data-issue-capture=true] .fc-md{filter:blur(12px);color:transparent!important;text-shadow:none!important}
+body[data-issue-capture=true] textarea{color:transparent!important}
+.fc-issue-form{display:grid;gap:12px}.fc-issue-form label{display:grid;gap:6px;font-size:14px;font-weight:600}.fc-issue-form input,.fc-issue-form select,.fc-issue-form textarea,.fc-admin-field{width:100%;min-height:44px;border:1px solid var(--fc-border-strong);border-radius:8px;background:var(--fc-input-bg);color:var(--fc-text);padding:10px;font:inherit;font-size:16px}
+.fc-issue-preview{position:relative;width:150px;margin:auto;touch-action:none;overflow:hidden;border:1px solid var(--fc-border);border-radius:8px}.fc-issue-preview img{width:100%;display:block}.fc-issue-preview.marking{cursor:crosshair}.fc-issue-box{position:absolute;pointer-events:none;border:3px solid var(--fc-danger)}.fc-issue-actions{display:flex;gap:8px;justify-content:center}
+.fc-unread-count{background:var(--fc-accent);color:var(--fc-core-check);border-radius:999px;font-size:13px;min-width:20px;padding:2px 5px;text-align:center;position:absolute;top:3px;right:14px}.fc-admin-stack{display:grid;gap:16px}.fc-admin-item{border-top:1px solid var(--fc-border);padding:16px 0;display:grid;gap:10px}.fc-admin-actions{display:flex;flex-wrap:wrap;gap:8px}
 .fc-chat-bubble{max-width:78%;padding:10px 14px;border-radius:16px;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}

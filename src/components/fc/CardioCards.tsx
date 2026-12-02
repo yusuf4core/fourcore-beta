@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { RunIcon } from "./icons";
@@ -6,6 +6,7 @@ import { F, Sheet, card } from "./ui";
 import { CARDIO_KINDS, EFFORTS, cardioKindMeta, cardioPrs, formatPace, miToKm, paceSeries, type CardioData, type CardioKind, type Effort } from "@/lib/fc/cardio";
 import { todayKey } from "@/lib/fc/data";
 import { useDemo } from "@/lib/fc/store";
+import { Button } from "@/components/ui/button";
 
 const input = { minHeight: 48, borderRadius: 10, border: "1px solid var(--fc-border-strong)", background: "var(--fc-input-bg)", color: "var(--fc-text)", padding: "0 12px", fontSize: 16, width: "100%" } as const;
 
@@ -55,7 +56,11 @@ export function PastCardioSheet({ open, onClose }: { open: boolean; onClose: () 
 }
 
 export function CardioStartCard() {
+  const nav = useNavigate();
   const [past, setPast] = useState(false);
+  const [start, setStart] = useState(false);
+  const [kind, setKind] = useState<CardioKind>("run");
+  const [outdoor, setOutdoor] = useState(true);
   return (
     <section style={{ ...card, gridColumn: "1 / -1" }} aria-label="Cardio">
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -64,10 +69,15 @@ export function CardioStartCard() {
       </div>
       <p style={{ ...F.sub, margin: 0 }}>Run, walk, cycle, row, swim, intervals, HIIT, skipping or sports. Time, distance and pace, no reps.</p>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        <Link to="/cardio" className="fc-btn">Start cardio</Link>
+        <Button className="fc-btn" onClick={() => setStart(true)}>Start cardio</Button>
         <button type="button" className="fc-btn-secondary" onClick={() => setPast(true)}>Add a past session</button>
       </div>
       <PastCardioSheet open={past} onClose={() => setPast(false)} />
+      <Sheet open={start} onClose={() => setStart(false)} title="Start cardio">
+        <div className="fc-issue-form"><label>Activity<select aria-label="Cardio activity" value={kind} onChange={(e) => setKind(e.target.value as CardioKind)}>{(["run", "walk", "cycle", "row", "intervals", "other"] as const).map((id) => <option key={id} value={id}>{cardioKindMeta(id).label}</option>)}</select></label>
+        <div className="fc-seg-track" role="radiogroup" aria-label="Cardio location"><Button variant="ghost" role="radio" aria-checked={!outdoor} onClick={() => setOutdoor(false)}>Indoor</Button><Button variant="ghost" role="radio" aria-checked={outdoor} onClick={() => setOutdoor(true)}>Outdoor</Button></div>
+        <Button className="fc-btn" onClick={() => { setStart(false); void nav({ to: "/cardio", search: { kind, outdoor, title: cardioKindMeta(kind).label } }); }}>Open tracker</Button></div>
+      </Sheet>
     </section>
   );
 }

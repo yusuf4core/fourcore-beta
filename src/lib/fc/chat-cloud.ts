@@ -40,29 +40,38 @@ export async function markRead(chatId: string, userId: string) {
   window.dispatchEvent(new Event("fc-chats-changed"));
 }
 
-/** Total unread messages across chats, kept live with Realtime. RLS sends only rows the user may read. */
+/** Filter each subscription to a chat the user can read, and tear it down on membership changes. */
 export function useUnreadChats(userId: string | null): number {
   const [count, setCount] = useState(0);
+  const [chatIds, setChatIds] = useState<string[]>([]);
   useEffect(() => {
+    setCount(0); setChatIds([]);
     if (!userId) return;
+    let active = true;
     let timer: number | undefined;
     const refresh = () => {
       if (timer) window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        void loadChats().then((list) => setCount(list.filter((c) => !c.muted).reduce((t, c) => t + c.unread, 0))).catch(() => undefined);
-      }, 400);
+        void loadChats().then((list) => {
+          if (!active) return;
+          setCount(list.filter((c) => !c.muted).reduce((t, c) => t + c.unread, 0));
+          const ids = list.map((c) => c.chatId).sort();
+          setChatIds((old) => old.join() === ids.join() ? old : ids);
+        }).catch(() => undefined);
+      }, 300);
     };
     refresh();
-    const channel = supabase
-      .channel(`unread-${userId}-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, refresh)
-      .subscribe();
+    const poll = window.setInterval(refresh, 20000);
     window.addEventListener("fc-chats-changed", refresh);
-    return () => {
-      if (timer) window.clearTimeout(timer);
-      window.removeEventListener("fc-chats-changed", refresh);
-      void supabase.removeChannel(channel);
-    };
+    window.addEventListener("focus", refresh);
+    return () => { active = false; if (timer) clearTimeout(timer); clearInterval(poll); window.removeEventListener("fc-chats-changed", refresh); window.removeEventListener("focus", refresh); };
   }, [userId]);
+  useEffect(() => {
+    const bump = () => window.dispatchEvent(new Event("fc-chats-changed"));
+    const channels = chatIds.map((id) => supabase.channel(`unread-${id}-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${id}` }, bump)
+      .subscribe((status) => { if (status === "SUBSCRIBED") bump(); }));
+    return () => { for (const channel of channels) void supabase.removeChannel(channel); };
+  }, [chatIds]);
   return count;
 }

@@ -10,4 +10,9 @@
 - [x] Verify light and dark layouts at 375x667 and 390x844.
 - [ ] Validate camera permission and barcode detection on physical iPhone Safari and Android Chrome devices; the sandbox has no phone camera.
 - [ ] Run a hosted Google sign-in after deployment; the local browser check cannot prove the provider's hosted redirect.
-- [ ] Grant the owner admin access when they supply their email address.
+- [x] Confirm the supplied owner email has automatic admin access; the account has not signed up yet.
+- [x] Finish Squad messages, unread counts and Profile messaging switch.
+- [x] Finish private screenshot issue reporting, admin actions, replies and deferred email setting.
+- [x] Complete messaging legal copy and cardio entry with weighted bodyweight checks.
+- [x] Add and run cardio, sharing, messaging and issue tests; scan security and check all four phone layouts with temporary accounts, then delete them.
+- [ ] Connect email alerts after the owner configures a verified email domain; the saved preference and TODO are in place.

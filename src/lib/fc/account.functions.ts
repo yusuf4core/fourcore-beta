@@ -12,6 +12,8 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     if (files?.length) {
       await supabaseAdmin.storage.from("feedback-screenshots").remove(files.map((file) => `${userId}/${file.name}`));
     }
+    const cards = await supabaseAdmin.storage.from("share-cards").list(userId, { limit: 1000 });
+    if (cards.data?.length) await supabaseAdmin.storage.from("share-cards").remove(cards.data.map((file) => `${userId}/${file.name}`));
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
     if (error) {
       console.error("Account deletion failed", error.code, error.message);
@@ -111,7 +113,7 @@ export const getAdminOverview = createServerFn({ method: "POST" })
     const [users, active, feedback, errors] = await Promise.all([
       supabaseAdmin.from("profiles").select("id", { count: "exact", head: true }),
       supabaseAdmin.from("app_sessions").select("user_id", { count: "exact", head: true }).eq("active_on", today),
-      supabaseAdmin.from("feedback").select("id,user_id,screen_name,app_version,message,screenshot_path,created_at,profiles(display_name)").order("created_at", { ascending: false }).limit(50),
+      supabaseAdmin.from("feedback").select("id,user_id,screen_name,app_version,message,screenshot_path,created_at,status,admin_reply,issue_type,route,theme,device,console_errors,profiles(display_name)").order("created_at", { ascending: false }).limit(50),
       supabaseAdmin.from("error_logs").select("id,user_id,message,stack,screen_name,app_version,created_at,profiles(display_name)").order("created_at", { ascending: false }).limit(50),
     ]);
     return {

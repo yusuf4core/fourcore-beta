@@ -17,11 +17,12 @@ import { pageHead } from "@/lib/fc/head";
 import { useDemo, useHydrated } from "@/lib/fc/store";
 import { playSoftChime } from "@/lib/fc/workout-session";
 
-type Search = { kind?: CardioKind; target?: string; title?: string; dayId?: string };
+type Search = { kind?: CardioKind; target?: string; title?: string; dayId?: string; outdoor?: boolean };
 
 export const Route = createFileRoute("/_authenticated/cardio")({
   validateSearch: (search: Record<string, unknown>): Search => {
     const out: Search = {};
+    if (search["outdoor"] !== undefined) out.outdoor = search["outdoor"] === true || search["outdoor"] === "true";
     const kind = search["kind"];
     if (typeof kind === "string" && CARDIO_KINDS.some((k) => k.id === kind)) out.kind = kind as CardioKind;
     if (typeof search["target"] === "string") out.target = search["target"].slice(0, 80);
@@ -86,7 +87,8 @@ function CardioTracker() {
   const [timer, setTimer] = useState<CardioTimer>(initial.timer);
   const [route, setRoute] = useState<LatLng[]>(initial.route);
   const [distanceInput, setDistanceInput] = useState(initial.distanceInput);
-  const [gps, setGps] = useState(initial.gps);
+  const [gps, setGps] = useState(false);
+  const [outdoor, setOutdoor] = useState(search.outdoor ?? true);
   const [gpsPrimer, setGpsPrimer] = useState(false);
   const [gpsError, setGpsError] = useState("");
   const [intervals, setIntervals] = useState<IntervalPlanInput>(initial.intervals);
@@ -186,7 +188,7 @@ function CardioTracker() {
   useTimerRunning.current = timer.running;
 
   useEffect(() => {
-    if (gps && watchId.current === null && hydrated) startGps();
+    // Restoring a timer never requests location automatically. Tap GPS to opt in again.
     return () => stopGps();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
@@ -203,6 +205,7 @@ function CardioTracker() {
       avgHr: avgHr ? Math.max(30, Math.min(240, Math.round(Number(avgHr)))) || null : null,
       effort: simple ? effort : effortFromRpe(rpe),
       rpe: simple ? (effort ? EFFORTS.find((e) => e.id === effort)?.rpe ?? null : null) : rpe,
+      outdoor,
       gps: gps && route.length > 1,
       ...(gps && route.length > 1 ? { route: route.length > 600 ? route.filter((_, i) => i % Math.ceil(route.length / 600) === 0) : route } : {}),
       ...(isIntervals ? { intervals } : {}),
@@ -266,6 +269,7 @@ function CardioTracker() {
           </div>
         )}
 
+        {!started && <div className="fc-seg-track" role="radiogroup" aria-label="Indoor or outdoor"><button className="fc-seg-btn" role="radio" aria-checked={!outdoor} onClick={() => { stopGps(); setGps(false); setOutdoor(false); }}>Indoor</button><button className="fc-seg-btn" role="radio" aria-checked={outdoor} onClick={() => setOutdoor(true)}>Outdoor</button></div>}
         <section style={{ ...card, alignItems: "center", textAlign: "center", gap: 6 }} aria-live="off">
           {iv && iv.phase && started && (
             <div style={{ ...F.label, color: iv.phase.kind === "work" ? "var(--fc-accent-text)" : "var(--fc-text-muted)" }}>
@@ -301,7 +305,7 @@ function CardioTracker() {
           </section>
         )}
 
-        {meta.gps && (
+        {meta.gps && outdoor && (
           <section style={card} aria-label="GPS">
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <strong style={{ fontSize: 16, flex: 1 }}>Track with GPS</strong>

@@ -12,6 +12,7 @@ export const CARDIO_KINDS: ReadonlyArray<{ id: CardioKind; label: string; distan
   { id: "hiit", label: "HIIT", distance: false, gps: false },
   { id: "skipping", label: "Skipping", distance: false, gps: false },
   { id: "sports", label: "Sports", distance: false, gps: false },
+  { id: "other", label: "Other", distance: true, gps: false },
 ];
 
 export function cardioKindMeta(kind: CardioKind) {
@@ -45,6 +46,7 @@ export type CardioData = {
   route?: LatLng[];
   intervals?: IntervalPlanInput;
   manual?: boolean;
+  outdoor?: boolean;
 };
 
 /* ---------- Timer: timestamps, never tick counting, so a locked phone keeps true time ---------- */
@@ -175,7 +177,7 @@ export function parseCardioTarget(text: string): CardioTarget {
     const unit = rep[3];
     if (unit === "min" || unit === "s") return { intervals: { rounds, workSec: unit === "min" ? n * 60 : n, restSec: 90 } };
     const km = unit === "m" ? n / 1000 : n;
-    return { intervals: { rounds, workSec: Math.round(km * 300), restSec: 90, workKm: km } };
+    return { distanceKm: rounds * km, intervals: { rounds, workSec: Math.round(km * 300), restSec: 90, workKm: km } };
   }
   const km = t.match(/(\d+(?:\.\d+)?)\s*km\b/);
   if (km) return { distanceKm: Number(km[1]) };
@@ -217,7 +219,10 @@ export function cardioPrs(history: HistoryItem[], c: CardioData): string[] {
 /** Pace points for charts, oldest first. */
 export function paceSeries(history: Array<{ date: string; cardio?: CardioData | undefined }>, kind: CardioKind): Array<{ date: string; secPerKm: number }> {
   return history
-    .filter((h) => h.cardio && h.cardio.kind === kind && h.cardio.distanceKm)
-    .map((h) => ({ date: h.date, secPerKm: paceSecPer(h.cardio!.durationSec, h.cardio!.distanceKm)! }))
+    .flatMap((h) => {
+      if (!h.cardio || h.cardio.kind !== kind) return [];
+      const secPerKm = paceSecPer(h.cardio.durationSec, h.cardio.distanceKm);
+      return secPerKm === null ? [] : [{ date: h.date, secPerKm }];
+    })
     .sort((a, b) => a.date.localeCompare(b.date));
 }

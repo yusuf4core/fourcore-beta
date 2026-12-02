@@ -1,27 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { issueReportSchema, issueRow } from "./issue";
 
 const ISSUE_LABEL: Record<string, string> = { bug: "Bug", looks_wrong: "Looks wrong", idea: "Idea", other: "Other" };
 
 export const submitIssueReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({
-    message: z.string().trim().min(3).max(4000),
-    issueType: z.enum(["bug", "looks_wrong", "idea", "other"]),
-    route: z.string().max(300),
-    theme: z.string().max(20),
-    appVersion: z.string().max(40),
-    screenshotPath: z.string().max(300).nullable(),
-    device: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])),
-    consoleErrors: z.array(z.string().max(600)).max(20),
-  }).parse(d))
+  .inputValidator((d) => issueReportSchema.parse(d))
   .handler(async ({ data, context }) => {
-    if (data.screenshotPath && !data.screenshotPath.startsWith(`${context.userId}/`)) throw new Error("Invalid screenshot");
-    const { data: row, error } = await context.supabase.from("feedback").insert({
-      user_id: context.userId, kind: "issue", issue_type: data.issueType, message: data.message, screen_name: data.route, route: data.route,
-      app_version: data.appVersion, theme: data.theme, screenshot_path: data.screenshotPath, device: data.device, console_errors: data.consoleErrors,
-    }).select("id").single();
+    const { data: row, error } = await context.supabase.from("feedback").insert(issueRow(data, context.userId)).select("id").single();
     if (error || !row) throw new Error("Could not save your report. Try again.");
     const { notifyAdmins } = await import("./safety.server");
     await notifyAdmins(`New ${ISSUE_LABEL[data.issueType]?.toLowerCase() ?? "issue"} report`, `${data.route}: ${data.message.slice(0, 120)}`, "/admin");
@@ -50,7 +38,8 @@ export const getModerationQueue = createServerFn({ method: "GET" })
     const names = Object.fromEntries((people ?? []).map((p) => [p.id, p.display_name]));
     const withContext = await Promise.all((reports.data ?? []).map(async (r) => {
       if (!r.message) return { ...r, context: [] as Array<{ sender: string; body: string }> };
-      const { data: around } = await supabaseAdmin.from("messages").select("sender_id,body,created_at").eq("chat_id", r.message.chat_id).lte("created_at", r.message.created_at).order("created_at", { ascending: false }).limit(5);
+      // Read context through the caller's policies: unreported private messages stay private.
+      const { data: around } = await context.supabase.from("messages").select("sender_id,body,created_at").eq("chat_id", r.message.chat_id).lte("created_at", r.message.created_at).order("created_at", { ascending: false }).limit(5);
       return { ...r, context: (around ?? []).reverse().map((m) => ({ sender: names[m.sender_id] ?? "Member", body: m.body })) };
     }));
     return { reports: withContext, flags: flags.data ?? [], suspended: (suspensions.data ?? []).map((s) => s.user_id), names };
@@ -67,9 +56,20 @@ export const moderateAction = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const table = data.target === "report" ? "message_reports" : "message_flags";
-    if (data.action === "delete_message" && data.messageId) await supabaseAdmin.from("messages").update({ deleted_at: new Date().toISOString() }).eq("id", data.messageId);
-    if (data.action === "suspend_user" && data.userId) await supabaseAdmin.from("user_suspensions").upsert({ user_id: data.userId, reason: `From ${data.target}`, created_by: context.userId });
-    if (data.action === "unsuspend_user" && data.userId) await supabaseAdmin.from("user_suspensions").delete().eq("user_id", data.userId);
+    const target = await supabaseAdmin.from(table).select("message_id").eq("id", data.id).single();
+    if (target.error || !target.data) throw new Error("Report not found");
+    const messageId = target.data.message_id;
+    let senderId: string | null = null;
+    if (data.target === "flag") {
+      const flag = await supabaseAdmin.from("message_flags").select("sender_id").eq("id", data.id).single();
+      senderId = flag.data?.sender_id ?? null;
+    } else if (messageId) {
+      const message = await supabaseAdmin.from("messages").select("sender_id").eq("id", messageId).single();
+      senderId = message.data?.sender_id ?? null;
+    }
+    if (data.action === "delete_message" && messageId) { const result = await supabaseAdmin.from("messages").update({ deleted_at: new Date().toISOString() }).eq("id", messageId); if (result.error) throw new Error("Could not remove message"); }
+    if (data.action === "suspend_user" && senderId) { const result = await supabaseAdmin.from("user_suspensions").upsert({ user_id: senderId, reason: `From ${data.target}`, created_by: context.userId }); if (result.error) throw new Error("Could not suspend messaging"); }
+    if (data.action === "unsuspend_user" && senderId) await supabaseAdmin.from("user_suspensions").delete().eq("user_id", senderId);
     if (data.action !== "unsuspend_user") await supabaseAdmin.from(table).update({ status: data.action === "dismiss" ? "dismissed" : "actioned" }).eq("id", data.id);
     return { ok: true };
   });
@@ -99,4 +99,18 @@ export const getScreenshotUrl = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: signed } = await supabaseAdmin.storage.from("feedback-screenshots").createSignedUrl(data.path, 3600);
     return { url: signed?.signedUrl ?? null };
+  });
+
+export const getBetaEmailSetting = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await assertAdmin(context.supabase, context.userId);
+  const result = await context.supabase.from("beta_settings").select("email_alerts_requested").eq("id", true).single();
+  return { requested: result.data?.email_alerts_requested ?? false, ready: false };
+});
+export const setBetaEmailSetting = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ requested: z.boolean() }).parse(d)).handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    // TODO: Deliver issue-alert emails only after a verified email domain and sender are configured.
+    const result = await context.supabase.from("beta_settings").update({ email_alerts_requested: data.requested }).eq("id", true);
+    if (result.error) throw new Error("Could not save email preference");
+    return { ok: true };
   });

@@ -3,7 +3,7 @@ import type { ModerationReason } from "./moderation";
 
 type AiVerdict = { category: "none" | "hate" | "sexual" | "threat" | "self_harm" | "bullying" };
 
-/** Second opinion from Lovable AI on text the local filter allowed. Fails open on gateway errors. */
+/** Second opinion from Lovable AI. Delivery stops if the safety check is unavailable. */
 export async function aiModerate(text: string, age: number): Promise<ModerationReason | null> {
   try {
     const stream = await streamResponse({
@@ -22,11 +22,12 @@ export async function aiModerate(text: string, age: number): Promise<ModerationR
     let out = "";
     for await (const event of stream) if (event.type === "response.output_text.delta") out += event.delta;
     const verdict = JSON.parse(out) as AiVerdict;
+    if (!["none", "hate", "sexual", "threat", "self_harm", "bullying"].includes(verdict.category)) throw new Error("Invalid safety verdict");
     return verdict.category === "none" ? null : verdict.category;
   } catch (error) {
     if (error instanceof GatewayError) console.error("Moderation gateway error", error.code, error.ids);
     else console.error("Moderation failed", error instanceof Error ? error.message : "unknown");
-    return null;
+    throw new Error("The safety check is unavailable. Your message wasn't sent. Try again shortly.");
   }
 }
 

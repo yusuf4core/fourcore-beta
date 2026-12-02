@@ -16,3 +16,7 @@
 - Treat the Zustand store as a client cache for Lovable Cloud data; authenticated server functions own private reads, writes and privileged actions so every device sees the same rows and RLS remains the security boundary.
 - Keep cardio timing, pace, GPS and interval rules pure in `src/lib/fc/cardio.ts`, share-card rules in `src/lib/fc/share.ts` and message safety rules in `src/lib/fc/moderation.ts`; they are tested without the UI.
 - Chat messages are inserted only by the `sendChatMessage` server function after moderation; clients have no insert grant on messages.
+- Keep issue validation and row mapping in a pure module; screenshot capture hides private text before rasterisation and uploads to owner-scoped private storage.
+- Admin moderation context reads through the caller's policies so unreported private messages are never exposed to admins.
+- Vitest runs both current tests and legacy Bun-style tests through a test-only alias, without importing application build plugins.
+- Moderated delivery rechecks membership and enforces message limits atomically in a service-only database function; AI failures never deliver messages.

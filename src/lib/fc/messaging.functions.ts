@@ -14,7 +14,8 @@ export const sendChatMessage = createServerFn({ method: "POST" })
     const { aiModerate, ageFromDob, notifyAdmins } = await import("./safety.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const me = context.userId;
-    const { data: member } = await context.supabase.rpc("is_chat_member", { _chat_id: data.chatId, _user_id: me });
+    const { data: member, error: membershipError } = await context.supabase.rpc("is_chat_member", { _chat_id: data.chatId, _user_id: me });
+    if (membershipError) return { sent: false, reason: "error", note: "Could not check chat access. Try again.", supportive: false };
     if (!member) return { sent: false, reason: "error", note: "You're not in this chat.", supportive: false };
     const [{ data: profile }, { data: suspended }] = await Promise.all([
       supabaseAdmin.from("profiles").select("date_of_birth,social_enabled,messaging_enabled").eq("id", me).single(),
@@ -41,7 +42,10 @@ export const sendChatMessage = createServerFn({ method: "POST" })
 
     const local = moderateLocal(data.body, { age: age ?? 16 });
     let blockReason: ModerationReason | null = local.action === "block" ? local.reason : null;
-    if (!blockReason) blockReason = await aiModerate(data.body, age ?? 16);
+    if (!blockReason) {
+      try { blockReason = await aiModerate(data.body, age ?? 16); }
+      catch { return { sent: false, reason: "error", note: "The safety check is unavailable. Your message wasn't sent. Try again shortly.", supportive: false }; }
+    }
     if (blockReason) {
       if (blockReason === "self_harm" || blockReason === "threat") {
         await supabaseAdmin.from("message_flags").insert({ chat_id: data.chatId, sender_id: me, body: data.body, category: blockReason });
@@ -51,11 +55,13 @@ export const sendChatMessage = createServerFn({ method: "POST" })
     }
     const text = local.action === "allow" ? local.text : data.body;
     const masked = local.action === "allow" && local.masked;
-    const { data: row, error } = await supabaseAdmin.from("messages").insert({ chat_id: data.chatId, sender_id: me, body: text, kind: data.kind, masked }).select("id").single();
-    if (error || !row) {
+    const { data: delivered, error } = await supabaseAdmin.rpc("deliver_moderated_message", { _chat_id: data.chatId, _sender: me, _body: text, _kind: data.kind, _masked: masked });
+    const row = delivered?.[0];
+    if (row?.limited) return { sent: false, reason: "rate_limit", note: noteFor("rate_limit"), supportive: false };
+    if (error || !row?.message_id) {
       console.error("Message insert failed", error?.message);
       return { sent: false, reason: "error", note: "That message didn't send. Try again.", supportive: false };
     }
     await supabaseAdmin.from("chat_members").update({ last_read_at: new Date().toISOString() }).eq("chat_id", data.chatId).eq("user_id", me);
-    return { sent: true, id: row.id };
+    return { sent: true, id: row.message_id };
   });

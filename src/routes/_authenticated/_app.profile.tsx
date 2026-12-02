@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AppsList } from "@/components/fc/Apps";
@@ -53,6 +53,13 @@ function Profile() {
   const [recapOpen, setRecapOpen] = useState(false);
   const [deleteText, setDeleteText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [messagingEnabled, setMessagingEnabled] = useState(false);
+  useEffect(() => { if (user) void supabase.from("profiles").select("messaging_enabled").eq("id", user.id).single().then(({ data }) => setMessagingEnabled(data?.messaging_enabled ?? false)); }, [user?.id]);
+  const setMessaging = async (enabled: boolean) => {
+    if (!user || isUnder16(s.dob)) return;
+    const { error } = await supabase.from("profiles").update({ messaging_enabled: enabled }).eq("id", user.id);
+    if (error) toast.error("Could not update messaging."); else { setMessagingEnabled(enabled); window.dispatchEvent(new Event("fc-chats-changed")); toast.success(enabled ? "Messaging on" : "Messaging off"); }
+  };
   const under16 = isUnder16(s.dob);
   const age = userAge(s.dob);
   const trainTargets = computeTargets(s.profile, age, true);
@@ -67,7 +74,7 @@ function Profile() {
       return;
     }
     setBusy(true);
-    const isoDob = `${s.dob!.y}-${s.dob!.m.padStart(2, "0")}-${s.dob!.d.padStart(2, "0")}`;
+    const isoDob = `${s.dob?.y}-${s.dob?.m.padStart(2, "0")}-${s.dob?.d.padStart(2, "0")}`;
     const { error } = await supabase.from("profiles").update({ display_name: s.name.trim(), date_of_birth: isoDob, units: s.profile.units ?? "metric", updated_at: new Date().toISOString() }).eq("id", user.id);
     setBusy(false);
     if (error) toast.error(error.message);
@@ -150,6 +157,8 @@ function Profile() {
               {VIEWS.map((item, index) => <button key={item} className="fc-row-btn" onClick={() => setView(item)} style={{ borderTop: index === 0 ? 0 : "1px solid var(--fc-border)", minHeight: 76 }}><span style={{ minWidth: 0 }}><span style={{ display: "block", fontWeight: 700, fontSize: 16 }}>{VIEW_COPY[item].title}</span><span style={{ ...F.sub, display: "block", marginTop: 4 }}>{VIEW_COPY[item].desc}</span></span><span style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>{item === "goals" && !s.profilePersonalised && <Chip color="#5802ae">Set up</Chip>}<span aria-hidden style={{ fontSize: 22, color: "var(--fc-text-muted)" }}>›</span></span></button>)}
             </section>
             <section style={{ ...card, marginTop: 16, padding: 0, gap: 0, overflow: "hidden" }}>
+              <button className="fc-row-btn" onClick={() => window.dispatchEvent(new Event("fc-report-issue"))}><strong>Report an issue</strong><span aria-hidden>›</span></button>
+              <Link className="fc-row-btn" to="/admin"><strong>Beta admin</strong><span aria-hidden>›</span></Link>
               <button className="fc-row-btn" onClick={() => setSheet("feedback")}><span style={{ textAlign: "left" }}><strong style={{ display: "block", fontSize: 16 }}>Send feedback</strong><span style={F.sub}>Tell us what you think of the beta</span></span><span aria-hidden>›</span></button>
               <button className="fc-row-btn" onClick={() => setSheet("install")}><span style={{ textAlign: "left" }}><strong style={{ display: "block", fontSize: 16 }}>Add to home screen</strong><span style={F.sub}>Install 4Core on iPhone or Android</span></span><span aria-hidden>›</span></button>
               <a className="fc-row-btn" href="https://www.4corefuel.com" target="_blank" rel="noreferrer"><span style={{ textAlign: "left" }}><strong style={{ display: "block", fontSize: 16 }}>Visit 4corefuel.com</strong><span style={F.sub}>Open the 4Core brand site in a new tab</span></span><span aria-hidden>↗</span></a>
@@ -163,6 +172,7 @@ function Profile() {
           {view === "help" && <HelpSection />}
 
           {view === "settings" && <>
+            <section style={card}><h2 style={F.title}>Messaging</h2>{under16 ? <p style={F.body}>Messaging is for members aged 16 and over.</p> : <ToggleRow title="Messaging" desc="Allow chats with accepted friends and squads." on={messagingEnabled} onChange={(value) => void setMessaging(value)} />}</section>
             <section style={card}><h2 style={{ ...F.bebas, margin: 0 }}>Appearance</h2><p style={{ ...F.sub, margin: 0 }}>Choose light, dark, or match your device setting.</p><div className="fc-seg-track" role="radiogroup" aria-label="Appearance">{(["light", "dark", "system"] as const).map((mode) => <button key={mode} type="button" role="radio" aria-checked={s.appearance === mode} className="fc-seg-btn" onClick={() => s.setAppearance(mode)}>{mode === "light" ? "Light" : mode === "dark" ? "Dark" : "Match device"}</button>)}</div></section>
             <section style={{ ...card, marginTop: 16 }}><h2 style={{ ...F.bebas, margin: 0 }}>Display level</h2><ToggleRow title="Advanced stats" desc="Off is Simple mode with plain-English training labels." on={s.advancedStats} onChange={(value) => s.set({ advancedStats: value })} /><DisabledFeatureRow title="Haptics and sound settings" detail="Extra vibration controls are coming soon." action={<ComingSoonInfo title="Haptics settings" detail="Choose how your phone responds to sets, rest timers and celebrations." />} /></section>
             <section style={{ ...card, marginTop: 16 }}><h2 style={{ ...F.bebas, margin: 0 }}>Equipment I have</h2><p style={{ ...F.sub, margin: 0 }}>Used to filter the exercise library and smart swaps.</p><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{EQUIPMENT_TYPES.map((eq) => { const active = s.equipmentOwned.includes(eq.id); return <button key={eq.id} type="button" aria-pressed={active} onClick={() => s.toggleEquipment(eq.id)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 999, border: active ? "1px solid #5802ae" : "1px solid var(--fc-border-strong)", background: active ? "#5802ae" : "var(--fc-surface)", color: active ? "#ffffff" : "var(--fc-text)", fontSize: 14, fontWeight: 600 }}>{eq.label}</button>; })}</div></section>
