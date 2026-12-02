@@ -39,6 +39,7 @@ import { Route as AuthenticatedChatChatIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedWorkoutDayIdRouteImport } from './routes/_authenticated/workout.$dayId'
 import { Route as ApiPublicBadgeImageIdRouteImport } from './routes/api/public/badge-image.$id'
 import { Route as ApiPublicShareImageIdRouteImport } from './routes/api/public/share-image.$id'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -189,6 +190,12 @@ const ApiPublicShareImageIdRoute = ApiPublicShareImageIdRouteImport.update({
   path: '/api/public/share-image/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/workout/$dayId': typeof AuthenticatedWorkoutDayIdRoute
   '/api/public/badge-image/$id': typeof ApiPublicBadgeImageIdRoute
   '/api/public/share-image/$id': typeof ApiPublicShareImageIdRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -249,6 +257,7 @@ export interface FileRoutesByTo {
   '/workout/$dayId': typeof AuthenticatedWorkoutDayIdRoute
   '/api/public/badge-image/$id': typeof ApiPublicBadgeImageIdRoute
   '/api/public/share-image/$id': typeof ApiPublicShareImageIdRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -282,6 +291,7 @@ export interface FileRoutesById {
   '/_authenticated/workout/$dayId': typeof AuthenticatedWorkoutDayIdRoute
   '/api/public/badge-image/$id': typeof ApiPublicBadgeImageIdRoute
   '/api/public/share-image/$id': typeof ApiPublicShareImageIdRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -314,6 +324,7 @@ export interface FileRouteTypes {
     | '/workout/$dayId'
     | '/api/public/badge-image/$id'
     | '/api/public/share-image/$id'
+    | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -344,6 +355,7 @@ export interface FileRouteTypes {
     | '/workout/$dayId'
     | '/api/public/badge-image/$id'
     | '/api/public/share-image/$id'
+    | '/lovable/email/transactional/preview'
   id:
     | '__root__'
     | '/'
@@ -376,6 +388,7 @@ export interface FileRouteTypes {
     | '/_authenticated/workout/$dayId'
     | '/api/public/badge-image/$id'
     | '/api/public/share-image/$id'
+    | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -393,6 +406,7 @@ export interface RootRouteChildren {
   WShareIdRoute: typeof WShareIdRoute
   ApiPublicBadgeImageIdRoute: typeof ApiPublicBadgeImageIdRoute
   ApiPublicShareImageIdRoute: typeof ApiPublicShareImageIdRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -607,6 +621,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicShareImageIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -675,6 +696,7 @@ const rootRouteChildren: RootRouteChildren = {
   WShareIdRoute: WShareIdRoute,
   ApiPublicBadgeImageIdRoute: ApiPublicBadgeImageIdRoute,
   ApiPublicShareImageIdRoute: ApiPublicShareImageIdRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

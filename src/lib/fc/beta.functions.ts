@@ -13,6 +13,19 @@ export const submitIssueReport = createServerFn({ method: "POST" })
     if (error || !row) throw new Error("Could not save your report. Try again.");
     const { notifyAdmins } = await import("./safety.server");
     await notifyAdmins(`New ${ISSUE_LABEL[data.issueType]?.toLowerCase() ?? "issue"} report`, `${data.route}: ${data.message.slice(0, 120)}`, "/admin");
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const setting = await supabaseAdmin.from("beta_settings").select("email_alerts_requested").eq("id", true).single();
+      if (setting.data?.email_alerts_requested) {
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        const d = data.device;
+        const device = [d["platform"], d["browser"], d["width"] && d["height"] ? `${d["width"]}x${d["height"]}` : null].filter(Boolean).join(", ");
+        await sendTemplateEmail("issue-alert", "yusuf@4corenutrition.com", {
+          templateData: { issueType: ISSUE_LABEL[data.issueType]?.toLowerCase() ?? "issue", route: data.route, message: data.message.slice(0, 1000), device, adminUrl: "https://beta.4corefuel.com/admin" },
+          idempotencyKey: `issue-alert-${row.id}`,
+        });
+      }
+    } catch (e) { console.error("Issue alert email failed", e); }
     return { id: row.id };
   });
 
@@ -104,12 +117,11 @@ export const getScreenshotUrl = createServerFn({ method: "POST" })
 export const getBetaEmailSetting = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await assertAdmin(context.supabase, context.userId);
   const result = await context.supabase.from("beta_settings").select("email_alerts_requested").eq("id", true).single();
-  return { requested: result.data?.email_alerts_requested ?? false, ready: false };
+  return { requested: result.data?.email_alerts_requested ?? false, ready: true };
 });
 export const setBetaEmailSetting = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ requested: z.boolean() }).parse(d)).handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    // TODO: Deliver issue-alert emails only after a verified email domain and sender are configured.
     const result = await context.supabase.from("beta_settings").update({ email_alerts_requested: data.requested }).eq("id", true);
     if (result.error) throw new Error("Could not save email preference");
     return { ok: true };
