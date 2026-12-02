@@ -5,6 +5,8 @@ import type { Nutrients } from "./foods";
 export type NotifType =
   | "admin-alert"
   | "issue-reply"
+  | "group-invite"
+  | "group-leader"
   | "morning-digest"
   | "fuel-window"
   | "protein-gap"
@@ -77,7 +79,7 @@ export const NOTIF_TYPE_LABELS: Array<{ type: NotifType; label: string; category
   { type: "challenge-invite", label: "Challenge invite", category: "social" },
   { type: "challenge-result", label: "Challenge result", category: "social" },
   { type: "train-together", label: "Train together", category: "social" },
-  { type: "crew-milestone", label: "Crew milestone", category: "social" },
+  { type: "crew-milestone", label: "Group milestone", category: "social" },
   { type: "post-reaction", label: "Post reactions", category: "social" },
 ];
 
@@ -180,6 +182,9 @@ export function buildNotification(type: NotifType, st: NotifBuildState): Omit<Ap
   const under16 = st.age < 16;
 
   switch (type) {
+    case "group-invite":
+    case "group-leader":
+      return { type, category: "social", title: type === "group-invite" ? "Group invite" : "Group leader", body: "You have a group update.", route: "/squad" };
     case "admin-alert":
     case "issue-reply":
       return { type, category: "coach", title: "4Core team", body: "You have an update from the 4Core team.", route: type === "admin-alert" ? "/admin" : "/profile" };
@@ -301,7 +306,7 @@ export function buildNotification(type: NotifType, st: NotifBuildState): Omit<Ap
         type,
         category: "social",
         title: "New friend request",
-        body: "Kieran Bell wants to join your 4Core squad.",
+        body: "Kieran Bell wants to be your friend on 4Core.",
         route: "/squad",
       };
     case "challenge-invite":
@@ -333,7 +338,7 @@ export function buildNotification(type: NotifType, st: NotifBuildState): Omit<Ap
         type,
         category: "social",
         title: "Cambridge Lifters streak",
-        body: "Half the crew showed up today. Crew streak hit 15 days.",
+        body: "Half the group showed up today. Group streak hit 15 days.",
         route: "/squad",
       };
     case "post-reaction":

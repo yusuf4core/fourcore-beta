@@ -915,11 +915,11 @@ export const useDemo = create<Data & Actions>()(
         if (!clean) return { ok: false, reason: "Enter an invite code" };
         const s = get();
         if (s.social.crews.some((c) => c.inviteCode.toUpperCase() === clean)) {
-          return { ok: false, reason: "You are already in that crew" };
+          return { ok: false, reason: "You are already in that group" };
         }
         const newCrew = {
           id: `crew-${uid()}`,
-          name: clean.startsWith("LONDON") ? "London Barbell Club" : `4Core Crew ${clean.slice(0, 6)}`,
+          name: clean.startsWith("LONDON") ? "London Barbell Club" : `4Core Group ${clean.slice(0, 6)}`,
           inviteCode: clean,
           maxMembers: 20,
           partnerBadgeSlot: null,
@@ -958,7 +958,7 @@ export const useDemo = create<Data & Actions>()(
           },
         }));
         get().pushNotification(
-          { type: "friend-request", category: "social", title: "New friend request", body: `${person.name} wants to join your 4Core squad.`, route: "/squad" },
+          { type: "friend-request", category: "social", title: "New friend request", body: `${person.name} wants to be your friend on 4Core.`, route: "/squad" },
           { force: true },
         );
       },
@@ -1020,7 +1020,7 @@ export const useDemo = create<Data & Actions>()(
         const crew = get().social.crews[0];
         if (crew) {
           get().pushNotification(
-            { type: "crew-milestone", category: "social", title: `${crew.name} streak`, body: `Half the crew showed up today. Crew streak hit ${crew.streakDays} days.`, route: "/squad" },
+            { type: "crew-milestone", category: "social", title: `${crew.name} streak`, body: `Half the group showed up today. Group streak hit ${crew.streakDays} days.`, route: "/squad" },
             { force: true },
           );
         }
@@ -1747,7 +1747,7 @@ export const useDemo = create<Data & Actions>()(
         const cur = get();
         const age = userAge(cur.dob);
         if (!ageBandDefaults(age).canJoinSquad) {
-          return { ok: false, reason: "Squads open up when you're 16. Nothing about you is shared." };
+          return { ok: false, reason: "Groups open up when you're 16. Nothing about you is shared." };
         }
         const inv = inviteByCode(inviteCode);
         if (!inv) return { ok: false, reason: "Invite not found." };

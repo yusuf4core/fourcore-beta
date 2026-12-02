@@ -120,6 +120,7 @@ export type WeeklyQuest = {
 };
 
 export type GameState = {
+  groupLeaderBonusXp?: number;
   xp: number;
   weeklyXp: number;
   xpLedger: XpLedgerEntry[];
@@ -254,9 +255,9 @@ export const BADGES: BadgeDef[] = [
   { id: "explorer-all-prog", name: "Full library", family: "Explorer", how: "Try every training programme" },
   { id: "explorer-coach", name: "Coached", family: "Explorer", how: "Act on 3 coach suggestions" },
   // Social
-  { id: "social-friend", name: "First squad mate", family: "Social", how: "Add your first friend" },
+  { id: "social-friend", name: "First friend", family: "Social", how: "Add your first friend" },
   { id: "social-challenge", name: "Challenge winner", family: "Social", how: "Finish a weekly challenge" },
-  { id: "social-crew", name: "Crew streak", family: "Social", how: "Reach Gold league or higher" },
+  { id: "social-crew", name: "Group streak", family: "Social", how: "Reach Gold league or higher" },
 ];
 
 export function dateKeyFrom(nowMs: number, dayOffset = 0): string {
@@ -1042,4 +1043,46 @@ export function freshUserGameState(nowMs = Date.now()): GameState {
     communityTarget: 25000,
     allDailyQuestsBonusDate: null,
   };
+}
+/** Alternate calendar-day windows keep 09:00 UK through GMT/BST (47/49h at DST). */
+export function groupLeaderWindow(at = Date.now()): { start: number; end: number } {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(at);
+  const part = (key: Intl.DateTimeFormatPartTypes) => Number(parts.find(p => p.type === key)?.value ?? 0);
+  const wall = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'), part('second'));
+  const anchor = Date.UTC(2026, 11, 2, 9);
+  const startWall = Math.max(anchor, anchor + Math.floor((wall - anchor) / 172800000) * 172800000);
+  const fromWall = (target: number) => {
+    let utc = target;
+    for (let i = 0; i < 3; i++) {
+      const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(utc);
+      const v = (k: Intl.DateTimeFormatPartTypes) => Number(p.find(x => x.type === k)?.value ?? 0);
+      const local = Date.UTC(v('year'), v('month') - 1, v('day'), v('hour'));
+      utc += target - local;
+    }
+    return utc;
+  };
+  return { start: fromWall(startWall), end: fromWall(startWall + 172800000) };
+}
+export type GroupXpEvent = { userId: string; at: number; xp: number; key: string };
+export type GroupStandingMember = { id: string; joinedAt: number };
+export function groupLeaderStandings(members: GroupStandingMember[], events: GroupXpEvent[], start: number, end: number) {
+  return members.map(m => {
+    const counted = events.filter(e => e.userId === m.id && e.at >= Math.max(start, m.joinedAt) && e.at < end && e.xp > 0 && !e.key.startsWith('group_leader_bonus:'));
+    return { id: m.id, xp: counted.reduce((n,e) => n + e.xp,0), reachedAt: Math.max(0,...counted.map(e => e.at)) };
+  }).sort((a,b) => b.xp - a.xp || a.reachedAt - b.reachedAt || a.id.localeCompare(b.id));
+}
+export function pickGroupLeader(members: GroupStandingMember[], events: GroupXpEvent[], start: number, end: number) {
+  if (members.filter(m => m.joinedAt < end).length < 2) return null;
+  const top = groupLeaderStandings(members,events,start,end)[0];
+  return top && top.xp > 0 ? top : null;
+}
+export const GROUP_MEMBER_CAP = 20;
+export const GROUP_LEADER_BONUS_XP = 25;
+export function canJoinGroup(memberCount: number) { return memberCount < GROUP_MEMBER_CAP; }
+export function nextGroupOwner(members: GroupStandingMember[], leavingId: string) {
+  return [...members].filter(m => m.id !== leavingId).sort((a,b) => a.joinedAt-b.joinedAt || a.id.localeCompare(b.id))[0]?.id ?? null;
+}
+export function incrementRepeatableBadge(counts: Record<string, number>, awarded: string[], badge: string, awardId: string) {
+  if (awarded.includes(awardId)) return { counts, awarded, bonus: 0 };
+  return { counts: { ...counts, [badge]: (counts[badge] ?? 0) + 1 }, awarded: [...awarded, awardId], bonus: badge === "group-leader" ? GROUP_LEADER_BONUS_XP : 0 };
 }

@@ -671,6 +671,144 @@ export type Database = {
           },
         ]
       }
+      group_badge_shares: {
+        Row: {
+          award_id: string
+          created_at: string
+          id: string
+          image_path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          award_id: string
+          created_at?: string
+          id: string
+          image_path: string
+          user_id: string
+        }
+        Update: {
+          award_id?: string
+          created_at?: string
+          id?: string
+          image_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_badge_shares_award_id_fkey"
+            columns: ["award_id"]
+            isOneToOne: false
+            referencedRelation: "group_leader_windows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_badge_shares_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_invites: {
+        Row: {
+          created_at: string
+          group_id: string
+          id: string
+          recipient_id: string
+          sender_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          group_id: string
+          id?: string
+          recipient_id: string
+          sender_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          id?: string
+          recipient_id?: string
+          sender_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_invites_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "squads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_invites_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_invites_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_leader_windows: {
+        Row: {
+          badge_number: number | null
+          group_id: string
+          group_name: string
+          id: string
+          seen_at: string | null
+          window_end: string
+          window_start: string
+          winner_first_name: string | null
+          winner_id: string | null
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          badge_number?: number | null
+          group_id: string
+          group_name: string
+          id?: string
+          seen_at?: string | null
+          window_end: string
+          window_start: string
+          winner_first_name?: string | null
+          winner_id?: string | null
+          xp?: number
+        }
+        Update: {
+          badge_number?: number | null
+          group_id?: string
+          group_name?: string
+          id?: string
+          seen_at?: string | null
+          window_end?: string
+          window_start?: string
+          winner_first_name?: string | null
+          winner_id?: string | null
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_leader_windows_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_flags: {
         Row: {
           body: string
@@ -1260,23 +1398,32 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
+          description: string
+          icon_colour: string
           id: string
           invite_code: string
+          leader_finalized_until: string
           name: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
+          description?: string
+          icon_colour?: string
           id?: string
           invite_code?: string
+          leader_finalized_until?: string
           name: string
         }
         Update: {
           created_at?: string
           created_by?: string
+          description?: string
+          icon_colour?: string
           id?: string
           invite_code?: string
+          leader_finalized_until?: string
           name?: string
         }
         Relationships: [
@@ -1291,6 +1438,7 @@ export type Database = {
       }
       user_badges: {
         Row: {
+          award_count: number
           badge_key: string
           earned_at: string
           id: string
@@ -1299,6 +1447,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          award_count?: number
           badge_key: string
           earned_at?: string
           id: string
@@ -1306,6 +1455,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          award_count?: number
           badge_key?: string
           earned_at?: string
           id?: string
@@ -1745,6 +1895,10 @@ export type Database = {
           used: number
         }[]
       }
+      create_group: {
+        Args: { _colour?: string; _description?: string; _name: string }
+        Returns: string
+      }
       create_squad: {
         Args: { _name: string }
         Returns: {
@@ -1766,6 +1920,11 @@ export type Database = {
           message_id: string
         }[]
       }
+      finalize_group_leaders: { Args: { _now?: string }; Returns: number }
+      finalize_one_group: {
+        Args: { _group: string; _now?: string }
+        Returns: number
+      }
       get_chat_people: {
         Args: { _chat_id: string }
         Returns: {
@@ -1785,6 +1944,7 @@ export type Database = {
           weekly_xp: number
         }[]
       }
+      get_groups_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       get_my_chats: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1799,6 +1959,7 @@ export type Database = {
           unread: number
         }[]
       }
+      get_public_group_badge: { Args: { _id: string }; Returns: Json }
       get_public_share: {
         Args: { _id: string }
         Returns: {
@@ -1841,6 +2002,7 @@ export type Database = {
           weekly_xp: number
         }[]
       }
+      group_window_start: { Args: { _at: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1861,6 +2023,19 @@ export type Database = {
           squad_name: string
         }[]
       }
+      manage_group: {
+        Args: {
+          _action: string
+          _colour?: string
+          _description?: string
+          _friend_code?: string
+          _group: string
+          _name?: string
+          _person?: string
+        }
+        Returns: undefined
+      }
+      mark_group_award_seen: { Args: { _id: string }; Returns: undefined }
       open_dm: { Args: { _friend: string }; Returns: string }
       open_squad_chat: { Args: { _squad: string }; Returns: string }
       preview_friend_invite: {
@@ -1877,6 +2052,10 @@ export type Database = {
           message: string
           ok: boolean
         }[]
+      }
+      respond_group_invite: {
+        Args: { _accept: boolean; _invite: string }
+        Returns: undefined
       }
       social_allowed: { Args: { _user_id: string }; Returns: boolean }
       weekly_xp: { Args: { _user_id: string }; Returns: number }

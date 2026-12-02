@@ -22,7 +22,7 @@ export async function openDm(friendId: string): Promise<string> {
 }
 export async function openSquadChat(squadId: string): Promise<string> {
   const { data, error } = await supabase.rpc("open_squad_chat", { _squad: squadId });
-  if (error || !data) throw new Error("Could not open the squad chat.");
+  if (error || !data) throw new Error("Could not open the group chat.");
   return data;
 }
 export async function loadMessages(chatId: string): Promise<ChatMessage[]> {

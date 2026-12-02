@@ -123,7 +123,7 @@ const HOW_IT_WORKS = [
   },
   {
     title: "Leagues",
-    body: "Friends and squad leaderboards use real weekly XP and reset on Monday at 00:00 UK time. Only first name, streak and weekly XP are shared.",
+    body: "Friends use real weekly XP, resetting Monday at 00:00 UK time. Groups pick a leader every other day at 09:00 UK time. Only first name, streak and shared XP are shown.",
   },
 ];
 

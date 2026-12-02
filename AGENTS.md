@@ -20,3 +20,6 @@
 - Admin moderation context reads through the caller's policies so unreported private messages are never exposed to admins.
 - Vitest runs both current tests and legacy Bun-style tests through a test-only alias, without importing application build plugins.
 - Moderated delivery rechecks membership and enforces message limits atomically in a service-only database function; AI failures never deliver messages.
+- Preserve legacy squad tables while exposing Groups through authenticated group functions and atomic database membership commands; this avoids risky table renames and enforces capacity and owner transfer.
+- Group leader windows and awards are transactional database records with a unique group/window key, SQL scheduling and lazy recovery; pure mirrors in game.ts test UK-time ranking rules independently.
+- Repeatable badges use award_count and immutable award history; public badge shares project only permitted first-name and award fields.

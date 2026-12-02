@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/fc/auth-store";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/invite/$code")({
-  head: pageHead("4Core invite", "Accept a real friend or squad invite and start your own 4Core account."),
+  head: pageHead("4Core invite", "Accept a real friend or group invite and start your own 4Core account."),
   component: InviteRedirect,
 });
 

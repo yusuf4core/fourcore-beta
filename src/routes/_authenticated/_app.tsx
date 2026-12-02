@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import "../../designs/4core-styles.css";
+import { LeaderCelebration } from "@/components/fc/GroupLeader";
 import { FourSplash, Wordmark } from "@/components/fc/Brand";
 import { FoodSearchSheet } from "@/components/fc/FoodSearchSheet";
 import { CelebrationModal, XpToastBar } from "@/components/fc/GameOverlays";
@@ -93,6 +94,7 @@ function AppLayout() {
       <NotificationScheduler />
       <XpToastBar />
       <CelebrationModal />
+      <LeaderCelebration />
       <aside className="fc-side" aria-label="Main">
         <div className="fc-side-wordmark"><Wordmark height={22} /></div>
         <div className="fc-side-brand" style={{ fontFamily: "var(--fc-font-display)", fontWeight: 900, fontSize: 22, color: "#ffffff" }}>4C</div>

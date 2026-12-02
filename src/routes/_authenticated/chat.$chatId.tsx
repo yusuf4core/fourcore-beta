@@ -15,7 +15,7 @@ import { useDemo, userAge } from "@/lib/fc/store";
 import { blockRealPerson } from "@/lib/fc/social-cloud";
 
 export const Route = createFileRoute("/_authenticated/chat/$chatId")({
-  head: pageHead("Chat", "Messages with friends and squads on 4Core."),
+  head: pageHead("Chat", "Messages with friends and Groups on 4Core."),
   component: ChatScreen,
 });
 

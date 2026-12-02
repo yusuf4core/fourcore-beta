@@ -16,3 +16,6 @@
 - [x] Complete messaging legal copy and cardio entry with weighted bodyweight checks.
 - [x] Add and run cardio, sharing, messaging and issue tests; scan security and check all four phone layouts with temporary accounts, then delete them.
 - [ ] Connect email alerts after the owner configures a verified email domain; the saved preference and TODO are in place.
+- [x] Replace team labels with Groups and deliver private group management.
+- [x] Deliver fixed UK-time leader awards, repeatable badges, celebrations and public sharing.
+- [x] Test group and leader rules, real membership flows and four phone layouts.

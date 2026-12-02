@@ -327,12 +327,12 @@ export function CrewDetailCard({ crew }: { crew: Crew }) {
   const ranked = [...crew.members].sort((a, b) => b.weeklyXp - a.weeklyXp);
 
   const copyInvite = async () => {
-    const link = `https://app.4corefuel.com/crew/${crew.inviteCode}`;
+    const link = `https://demo.4corefuel.com/invite/${crew.inviteCode}`;
     try {
       if (navigator.clipboard) await navigator.clipboard.writeText(link);
-      toast.success("Crew invite link copied");
+      toast.success("Group invite link copied");
     } catch {
-      toast.success(`Crew code: ${crew.inviteCode}`);
+      toast.success(`Group code: ${crew.inviteCode}`);
     }
   };
 
@@ -340,27 +340,27 @@ export function CrewDetailCard({ crew }: { crew: Crew }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <section style={{ ...card, background: "#000000", color: "#ffffff", border: "1px solid rgba(255,255,255,0.14)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <span style={{ ...F.label, color: "#e5d4ff" }}>Crew · {crew.members.length} of {crew.maxMembers}</span>
+          <span style={{ ...F.label, color: "#e5d4ff" }}>Group · {crew.members.length} of {crew.maxMembers}</span>
           <span style={{ ...F.data, color: "#d8d8d8", border: "1px dashed rgba(255,255,255,0.28)", borderRadius: 999, padding: "4px 10px" }}>
             {crew.partnerBadgeSlot ?? "Gym partner slot"}
           </span>
         </div>
         <h3 style={{ ...F.title, fontSize: 28, margin: 0 }}>{crew.name}</h3>
         <div style={{ display: "flex", gap: 18, flexWrap: "wrap", ...F.subDark }}>
-          <span>Crew streak: <strong style={{ color: "#ffffff" }}>{crew.streakDays} days</strong></span>
+          <span>Group streak: <strong style={{ color: "#ffffff" }}>{crew.streakDays} days</strong></span>
           <span>Today: <strong style={{ color: "#ffffff" }}>{active} of {crew.members.length} active</strong> (needs {needed})</span>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-          <Chip color={qualified ? "#5802ae" : "#d8d8d8"} dark>{qualified ? "Crew streak secured today" : `${needed - active} more needed today`}</Chip>
+          <Chip color={qualified ? "#5802ae" : "#d8d8d8"} dark>{qualified ? "Group streak secured today" : `${needed - active} more needed today`}</Chip>
           <button type="button" className="fc-btn-light" style={{ height: 48, padding: "0 16px", fontSize: 14 }} onClick={() => void copyInvite()}>
             Share invite link
           </button>
         </div>
       </section>
 
-      <section style={{ ...card, padding: 0, gap: 0, overflow: "hidden" }} aria-label="Crew leaderboard">
+      <section style={{ ...card, padding: 0, gap: 0, overflow: "hidden" }} aria-label="Group leaderboard">
         <div style={{ padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={F.label}>Crew weekly XP</span>
+          <span style={F.label}>Group weekly XP</span>
           <span style={F.sub}>Demo members</span>
         </div>
         {ranked.map((m, idx) => (

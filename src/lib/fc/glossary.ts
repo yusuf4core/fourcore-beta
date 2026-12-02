@@ -319,11 +319,11 @@ export const GLOSSARY: ReadonlyArray<GlossaryEntry> = [
   },
   {
     id: "crew-streak",
-    term: "Crew streak",
+    term: "Group streak",
     category: "game",
-    definition: "A shared daily streak for your training crew.",
-    why: "At least half your crew needs to show up each day, keeping everyone accountable without pressure.",
-    example: "In a 12-person crew, 6 active members extend the crew streak.",
+    definition: "A shared daily streak for your training group.",
+    why: "At least half your group needs to show up each day, keeping everyone accountable without pressure.",
+    example: "In a 12-person group, 6 active members extend the group streak.",
   },
 ];
 

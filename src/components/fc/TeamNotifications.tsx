@@ -18,7 +18,7 @@ export function TeamNotifications() {
         const rows = await load();
         if (!active) return;
         const current = useDemo.getState().notifications;
-        const team: AppNotification[] = rows.map((r) => ({ id: r.id, type: r.type === "admin-alert" ? "admin-alert" : "issue-reply", category: "coach", title: r.title, body: r.body, route: r.type === "admin-alert" ? "/admin" : "/profile", createdAt: r.created_at, read: Boolean(r.read_at) || current.some((n) => n.id === r.id && n.read), server: true }));
+        const team: AppNotification[] = rows.map((r) => ({ id: r.id, type: r.type === "admin-alert" ? "admin-alert" : r.type === "group_invite" ? "group-invite" : r.type === "group_leader" ? "group-leader" : "issue-reply", category: r.type.startsWith("group_") ? "social" : "coach", title: r.title, body: r.body, route: r.type === "admin-alert" ? "/admin" : r.type.startsWith("group_") ? "/squad" : "/profile", createdAt: r.created_at, read: Boolean(r.read_at) || current.some((n) => n.id === r.id && n.read), server: true }));
         useDemo.setState({ notifications: [...team, ...current.filter((n) => !n.server)].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 60) });
       } catch { /* refresh on next opening */ }
     };

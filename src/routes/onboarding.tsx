@@ -225,7 +225,7 @@ function Onboarding() {
       </Sheet>
 
       <Sheet open={privacyOpen} onClose={() => setPrivacyOpen(false)} title="Privacy and terms">
-        <p style={{ ...F.body, margin: 0 }}>4Core uses your training and nutrition logs to calculate targets and coaching. Food and body data stay private. Friends and squad members only see your first name, streak and weekly XP.</p>
+        <p style={{ ...F.body, margin: 0 }}>4Core uses your training and nutrition logs to calculate targets and coaching. Food and body data stay private. Friends and group members only see your first name, streak and weekly XP.</p>
         <div style={{ display: "flex", gap: 16 }}><Link to="/privacy" style={{ color: "var(--fc-accent-text)", fontWeight: 600 }}>Privacy notice</Link><Link to="/terms" style={{ color: "var(--fc-accent-text)", fontWeight: 600 }}>Terms</Link></div>
       </Sheet>
     </div>

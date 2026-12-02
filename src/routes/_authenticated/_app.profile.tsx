@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { GroupBadges } from "@/components/fc/GroupLeader";
 import { AppsList } from "@/components/fc/Apps";
 import { FeedbackForm } from "@/components/fc/FeedbackForm";
 import { HelpSection } from "@/components/fc/Help";
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/_authenticated/_app/profile")({
 const VIEW_COPY: Record<ProfileView, { title: string; desc: string }> = {
   account: { title: "Account", desc: "Name, date of birth, units and consents" },
   settings: { title: "Settings", desc: "Appearance, Simple mode and training time" },
-  privacy: { title: "Privacy and social", desc: "Control friend and squad access" },
+  privacy: { title: "Privacy and social", desc: "Control friend and group access" },
   goals: { title: "Goals", desc: "Body stats, training days and daily targets" },
   apps: { title: "Apps", desc: "Native health and wearable connections" },
   notifications: { title: "Notifications", desc: "In-app digest, reminders and quiet hours" },
@@ -153,6 +154,7 @@ function Profile() {
               </div>
               <button type="button" className="fc-btn-secondary" style={{ height: 44, minHeight: 44, padding: "0 14px", fontSize: 14 }} onClick={() => setRecapOpen(true)}>Weekly recap</button>
             </section>
+            <GroupBadges />
             <section style={{ ...card, padding: 0, gap: 0, overflow: "hidden" }} aria-label="Profile settings">
               {VIEWS.map((item, index) => <button key={item} className="fc-row-btn" onClick={() => setView(item)} style={{ borderTop: index === 0 ? 0 : "1px solid var(--fc-border)", minHeight: 76 }}><span style={{ minWidth: 0 }}><span style={{ display: "block", fontWeight: 700, fontSize: 16 }}>{VIEW_COPY[item].title}</span><span style={{ ...F.sub, display: "block", marginTop: 4 }}>{VIEW_COPY[item].desc}</span></span><span style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>{item === "goals" && !s.profilePersonalised && <Chip color="#5802ae">Set up</Chip>}<span aria-hidden style={{ fontSize: 22, color: "var(--fc-text-muted)" }}>›</span></span></button>)}
             </section>
@@ -172,7 +174,7 @@ function Profile() {
           {view === "help" && <HelpSection />}
 
           {view === "settings" && <>
-            <section style={card}><h2 style={F.title}>Messaging</h2>{under16 ? <p style={F.body}>Messaging is for members aged 16 and over.</p> : <ToggleRow title="Messaging" desc="Allow chats with accepted friends and squads." on={messagingEnabled} onChange={(value) => void setMessaging(value)} />}</section>
+            <section style={card}><h2 style={F.title}>Messaging</h2>{under16 ? <p style={F.body}>Messaging is for members aged 16 and over.</p> : <ToggleRow title="Messaging" desc="Allow chats with accepted friends and Groups." on={messagingEnabled} onChange={(value) => void setMessaging(value)} />}</section>
             <section style={card}><h2 style={{ ...F.bebas, margin: 0 }}>Appearance</h2><p style={{ ...F.sub, margin: 0 }}>Choose light, dark, or match your device setting.</p><div className="fc-seg-track" role="radiogroup" aria-label="Appearance">{(["light", "dark", "system"] as const).map((mode) => <button key={mode} type="button" role="radio" aria-checked={s.appearance === mode} className="fc-seg-btn" onClick={() => s.setAppearance(mode)}>{mode === "light" ? "Light" : mode === "dark" ? "Dark" : "Match device"}</button>)}</div></section>
             <section style={{ ...card, marginTop: 16 }}><h2 style={{ ...F.bebas, margin: 0 }}>Display level</h2><ToggleRow title="Advanced stats" desc="Off is Simple mode with plain-English training labels." on={s.advancedStats} onChange={(value) => s.set({ advancedStats: value })} /><DisabledFeatureRow title="Haptics and sound settings" detail="Extra vibration controls are coming soon." action={<ComingSoonInfo title="Haptics settings" detail="Choose how your phone responds to sets, rest timers and celebrations." />} /></section>
             <section style={{ ...card, marginTop: 16 }}><h2 style={{ ...F.bebas, margin: 0 }}>Equipment I have</h2><p style={{ ...F.sub, margin: 0 }}>Used to filter the exercise library and smart swaps.</p><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{EQUIPMENT_TYPES.map((eq) => { const active = s.equipmentOwned.includes(eq.id); return <button key={eq.id} type="button" aria-pressed={active} onClick={() => s.toggleEquipment(eq.id)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 999, border: active ? "1px solid #5802ae" : "1px solid var(--fc-border-strong)", background: active ? "#5802ae" : "var(--fc-surface)", color: active ? "#ffffff" : "var(--fc-text)", fontSize: 14, fontWeight: 600 }}>{eq.label}</button>; })}</div></section>
@@ -191,8 +193,8 @@ function Profile() {
 
           {view === "privacy" && <section style={card}>
             <h2 style={{ ...F.bebas, margin: 0 }}>Social privacy</h2>
-            <p style={{ ...F.body, color: "var(--fc-text-muted)", margin: 0 }}>Accepted friends and squad members see only your first name, current streak and weekly XP. Nothing else.</p>
-            {under16 ? <EmptyState title="Social is locked under 16" message="You can still track, train and use Coach. Social opens when you are old enough." /> : <ToggleRow title="Friends and squads" desc={age < 18 ? "Off by default at 16 to 17. Turn it on only if you want social." : "Allow friend requests and squads."} on={s.game.privacy.visibility !== "private"} onChange={(value) => void setSocial(value)} />}
+            <p style={{ ...F.body, color: "var(--fc-text-muted)", margin: 0 }}>Accepted friends and group members see only your first name, current streak and weekly XP. Nothing else.</p>
+            {under16 ? <EmptyState title="Social is locked under 16" message="You can still track, train and use Coach. Social opens when you are old enough." /> : <ToggleRow title="Friends and Groups" desc={age < 18 ? "Off by default at 16 to 17. Turn it on only if you want social." : "Allow friend requests and Groups."} on={s.game.privacy.visibility !== "private"} onChange={(value) => void setSocial(value)} />}
             <div style={{ padding: 12, borderRadius: 10, background: "var(--fc-surface-2)", ...F.sub, color: "var(--fc-text)" }}>Food, body data, email, date of birth, workouts and Coach chats are never shared.</div>
             <Link to="/privacy" style={{ color: "var(--fc-accent-text)", fontWeight: 700 }}>Read the full privacy notice</Link>
           </section>}
@@ -209,7 +211,7 @@ function Profile() {
             <ToggleRow title="Morning digest" desc="One short message with your session and water goal when you open the app." on={s.notif.morningDigest !== false} onChange={(value) => s.set({ notif: { ...s.notif, morningDigest: value, coach: value } })} />
             <ToggleRow title="Session reminders" desc="Pre-session fuel and training reminders inside the app." on={s.notif.sessionReminders !== false} onChange={(value) => s.set({ notif: { ...s.notif, sessionReminders: value, training: value, fuel: value } })} />
             <ToggleRow title="Streak at risk" desc="An evening message in your notification centre." on={s.notif.streakAtRisk !== false} onChange={(value) => s.set({ notif: { ...s.notif, streakAtRisk: value } })} />
-            {!under16 && <ToggleRow title="Squad activity" desc="Real friend requests and squad updates inside the app." on={Boolean(s.notif.squadActivity ?? s.notif.social)} onChange={(value) => s.set({ notif: { ...s.notif, squadActivity: value, social: value } })} />}
+            {!under16 && <ToggleRow title="Squad activity" desc="Real friend requests and group updates inside the app." on={Boolean(s.notif.squadActivity ?? s.notif.social)} onChange={(value) => s.set({ notif: { ...s.notif, squadActivity: value, social: value } })} />}
             <DisabledFeatureRow title="Lock-screen push notifications" detail="Get reminders when 4Core is closed." action={<ComingSoonInfo title="Lock-screen push" detail="Receive training, hydration and streak reminders on your lock screen." />} />
             <DisabledFeatureRow title="Home screen widgets" detail="See your 4 Cores without opening the app." action={<ComingSoonInfo title="Home screen widgets" detail="View your daily core progress and quick-log shortcuts from your home screen." />} />
             <ToggleRow title="Quiet hours" desc={`Mute in-app scheduled messages between ${s.quietHours.start} and ${s.quietHours.end}.`} on={s.quietHours.enabled} onChange={(value) => s.set({ quietHours: { ...s.quietHours, enabled: value } })} />

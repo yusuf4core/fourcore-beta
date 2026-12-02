@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getTeamNotifications = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const result = await context.supabase.from("notifications").select("id,type,title,body,data,read_at,created_at").eq("user_id", context.userId).in("type", ["admin-alert", "issue-reply"]).order("created_at", { ascending: false }).limit(40);
+  const result = await context.supabase.from("notifications").select("id,type,title,body,data,read_at,created_at").eq("user_id", context.userId).in("type", ["admin-alert", "issue-reply", "group_invite", "group_leader"]).order("created_at", { ascending: false }).limit(40);
   if (result.error) throw new Error("Could not load notifications");
   return result.data;
 });

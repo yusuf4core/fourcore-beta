@@ -1,0 +1,313 @@
+.fourcore-design {
+  --fc-group-purple: var(--fc-accent);
+  --fc-group-green: var(--fc-core-recovery);
+  --fc-group-blue: var(--fc-core-hydration);
+  --fc-group-red: var(--fc-danger);
+  --fc-badge-ink: #fff;
+}
+.fc-groups {
+  display: grid;
+  gap: 24px;
+}
+.fc-group-band {
+  display: grid;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--fc-border);
+}
+.fc-group-head,
+.fc-group-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.fc-group-head {
+  flex-wrap: wrap;
+}
+.fc-group-head h2 {
+  margin: 0;
+  font-family: var(--fc-font-display);
+  font-size: 22px;
+}
+.fc-group-grow {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fc-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fc-group-row {
+  padding: 12px 0;
+  border-top: 1px solid var(--fc-border);
+  font-size: 16px;
+}
+.fc-group-row strong {
+  font-variant-numeric: tabular-nums;
+}
+.fc-leader-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fc-accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fc-group-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--fc-accent-soft);
+  color: var(--fc-group-purple);
+}
+.fc-group-icon[data-colour="green"] {
+  color: var(--fc-group-green);
+}
+.fc-group-icon[data-colour="blue"] {
+  color: var(--fc-group-blue);
+}
+.fc-group-icon[data-colour="red"] {
+  color: var(--fc-group-red);
+}
+.fc-group-form {
+  display: grid;
+  gap: 12px;
+}
+.fc-group-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fc-group-form input,
+.fc-group-form textarea {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--fc-border-strong);
+  border-radius: 8px;
+  background: var(--fc-input-bg);
+  color: var(--fc-text);
+  padding: 12px;
+  font: inherit;
+  font-size: 16px;
+}
+.fc-group-swatches {
+  display: flex;
+  gap: 10px;
+}
+.fc-group-swatches button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: var(--fc-surface-2);
+}
+.fc-group-swatches button[aria-pressed="true"] {
+  border-color: var(--fc-accent-text);
+}
+.fc-group-swatches span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fc-group-purple);
+}
+.fc-group-swatches [data-colour="green"] {
+  background: var(--fc-group-green);
+}
+.fc-group-swatches [data-colour="blue"] {
+  background: var(--fc-group-blue);
+}
+.fc-group-swatches [data-colour="red"] {
+  background: var(--fc-group-red);
+}
+.fc-leader-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  overflow-y: auto;
+  background: var(--fc-bg);
+  color: var(--fc-text);
+  padding: 24px 18px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.fc-leader-screen > div {
+  width: 100%;
+  max-width: 480px;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+.fc-leader-screen h1 {
+  font-family: var(--fc-font-display);
+  font-size: 36px;
+  margin: 0;
+}
+.fc-leader-art {
+  width: 144px;
+  height: 160px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--fc-accent);
+  flex-shrink: 0;
+}
+.fc-leader-art .fc-leader-hex {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: var(--fc-accent-soft);
+}
+.fc-leader-art .fc-leader-crown {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  stroke: currentColor;
+}
+.fc-badge-count {
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent-text);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.fc-leader-confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fc-leader-confetti i {
+  position: absolute;
+  top: -20px;
+  left: calc(var(--n) * 5%);
+  width: 8px;
+  height: 14px;
+  background: var(--fc-accent);
+  animation: fcLeaderFall 2.8s ease-out both;
+  animation-delay: calc(var(--n) * 0.03s);
+}
+.fc-leader-confetti i:nth-child(3n) {
+  background: var(--fc-core-hydration);
+}
+.fc-leader-confetti i:nth-child(3n + 1) {
+  background: var(--fc-core-recovery);
+}
+@keyframes fcLeaderFall {
+  to {
+    transform: translateY(95dvh) rotate(540deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-leader-confetti {
+    display: none;
+  }
+}
+.fc-badge-share-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.fc-badge-share-row button {
+  white-space: normal;
+  font-size: 14px;
+  min-height: 48px;
+  padding: 8px;
+}
+.fc-badge-preview {
+  width: 230px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.fc-badge-export {
+  width: 1080px;
+  position: relative;
+  background: var(--fc-accent);
+  color: var(--fc-badge-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 54px;
+  text-align: center;
+  padding: 100px;
+  font-family: var(--fc-font-body);
+}
+.fc-badge-export .fc-leader-art {
+  width: 340px;
+  height: 380px;
+  color: var(--fc-badge-ink);
+}
+.fc-badge-export .fc-leader-crown {
+  width: 170px;
+  height: 170px;
+}
+.fc-badge-export .fc-leader-hex {
+  fill: none;
+}
+.fc-badge-export h2 {
+  font-family: var(--fc-font-display);
+  font-size: 90px;
+  line-height: 1.08;
+  margin: 0;
+}
+.fc-badge-export p {
+  font-size: 42px;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.fc-badge-export .fc-badge-wordmark {
+  font-family: var(--fc-font-display);
+  font-size: 52px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.fc-badge-export[data-format="story"] {
+  height: 1920px;
+}
+.fc-badge-export[data-format="post"] {
+  height: 1350px;
+  gap: 34px;
+}
+.fc-badge-public {
+  min-height: 100dvh;
+  background: var(--fc-bg);
+  color: var(--fc-text);
+  display: grid;
+  justify-items: center;
+  padding: 24px;
+  gap: 20px;
+}
+.fc-badge-public main {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  gap: 16px;
+}
+.fc-badge-public img {
+  width: 100%;
+  height: auto;
+}
+.fc-badge-public h1 {
+  font-family: var(--fc-font-display);
+  font-size: 30px;
+  margin: 0;
+}

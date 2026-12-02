@@ -287,7 +287,7 @@ export function InvitePostSignupStep({
           <div style={{ ...surfaceCard, flexDirection: "row", alignItems: "flex-start", gap: 10 }}>
             <InfoIcon size={20} color="var(--fc-accent-text)" style={{ marginTop: 2 }} />
             <p style={{ ...F.sub, margin: 0 }}>
-              Squads open up when you're 16. Nothing about you is shared with {invite.inviterName}.
+              Groups open up when you're 16. Nothing about you is shared with {invite.inviterName}.
             </p>
           </div>
         </div>
@@ -302,7 +302,7 @@ export function InvitePostSignupStep({
     <>
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <h1 style={h1Style}>Join {invite.inviterName}'s squad?</h1>
+          <h1 style={h1Style}>Join {invite.inviterName}'s group?</h1>
           <p style={{ ...F.sub, margin: 0 }}>
             Train together, see each other's streaks and take on weekly challenges.
           </p>
@@ -324,13 +324,13 @@ export function InvitePostSignupStep({
         <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "0 4px" }}>
           <InfoIcon size={18} color="var(--fc-text-muted)" style={{ marginTop: 2 }} />
           <p style={{ ...F.sub, margin: 0 }}>
-            Squad members see your first name, streak and XP. Nothing else.
+            Group members see your first name, streak and XP. Nothing else.
           </p>
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <button type="button" className="fc-btn" style={{ width: "100%" }} onClick={onJoin}>
-          Join squad
+          Join group
         </button>
         <button type="button" onClick={onSkip} style={{ background: "transparent", border: 0, color: "var(--fc-text-muted)", fontSize: 15, fontWeight: 600, minHeight: 48 }}>
           Not now

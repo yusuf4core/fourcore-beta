@@ -64,6 +64,41 @@
       "when": 1796172970411,
       "tag": "0008_limit_quest_reference_reads_and_public_share_age",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796195647241,
+      "tag": "0009_groups_and_leader_awards",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796195722893,
+      "tag": "0010_group_award_public_projection",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796195961545,
+      "tag": "0011_secure_badge_projection_and_xp",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796196006713,
+      "tag": "0012_enable_group_award_scheduler",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796196103136,
+      "tag": "0013_bounded_group_award_finalization",
+      "breakpoints": true
     }
   ]
 }
